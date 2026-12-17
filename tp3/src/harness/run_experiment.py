@@ -224,7 +224,8 @@ def preflight(config: ScenarioConfig, out_dir: Path) -> dict:
             rs.get("settings", {}),
         )
         add("store_probe", store.probe().get("ok", False), store.probe())
-        add("secondary_rejects_write", store.secondary_rejects_write(), store.secondary_rejects_write())
+        secondary_check = store.secondary_rejects_write()
+        add("secondary_rejects_write", secondary_check.get("ok", False), secondary_check)
         add("topology", True, store.topology())
     except Exception as exc:  # noqa: BLE001
         add("store", False, str(exc))

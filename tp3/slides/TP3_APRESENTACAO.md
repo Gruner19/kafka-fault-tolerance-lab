@@ -40,6 +40,8 @@ antes da falha?
 - 5 clientes, 10–50 pedidos cada, `request_id = (client_id, sequencia)`.
 - 5 processos Sync; a exclusão mútua continua no log Kafka (B6).
 - 3 mongod **com dados** (sem arbiter), N=3, maioria 2.
+- Execução: Docker local reproduzível + **4 VMs EC2** (3 VMs com Kafka do TP1
+  e `mongod`; VM `monitor` com harness, falhas via SSH/systemd).
 
 ---
 
@@ -159,13 +161,15 @@ aplicado, confirmado-mas-ausente, duplicado, desconhecido.
 ## 9. Monitoramento em três camadas
 
 1. **Por run:** JSONL, snapshots dos 3 membros, `verification.json`,
-   `summary.json` e evidência compacta versionada em `tp3/evidencias/`.
+   `summary.json` e evidência compacta versionada em `tp3/evidencias/`
+   (Docker) e `tp3/evidencias/aws-vm/` (4 VMs AWS).
 2. **Prometheus + Grafana:** 3 `mongodb_exporter` + exporter da aplicação
    (`tp3_store_*`: contador/histórico de R, estado, lag, termo, trocas de
-   primário); dashboard provisionado UID `tp3-store`.
+   primário); dashboard provisionado UID `tp3-store`. Na AWS, a VM `monitor`
+   reutiliza Prometheus/Grafana/`kafka_exporter` do TP1.
 3. **Agregação:** `aggregate.py` → `aggregate.csv` + `report.md`.
 
-Fotografia das consultas: `tp3/evidencias/monitoring.md` (4 targets `up`).
+Fotografia das consultas locais: `tp3/evidencias/monitoring.md` (4 targets `up`).
 
 ---
 
@@ -220,12 +224,14 @@ replicação. E9 transforma a possibilidade em perda observada (84 no total).
 
 - **30/30 runs PASS**, 0 duplicados, 0 perdas com `majority`; E9 com 84 perdas
   confirmadas sob `w:1`.
-- N=3 com dados, sem arbiter; Kafka local de 1 nó no TP3 (o TP2 já cobriu RF=3).
+- N=3 com dados, sem arbiter; Kafka local de 1 nó no Docker, e 3 brokers do TP1
+  (tópico RF=1 por cenário) nas VMs AWS.
 - `enableTestCommands=1` e timeout forçado de 2 s em E4 são de laboratório.
-- 3 VMs AWS (opção A) em `tp3/infra/` (Terraform + Ansible); a matriz entregue é
-  local e reproduzível sem credenciais.
+- **Executado em 4 VMs EC2** reutilizadas do TP1 (`kafka-1..3` com Kafka +
+  `mongod`; `monitor` com harness), falhas reais via SSH/systemd; Terraform +
+  Ansible em `tp3/infra/`, sem credenciais no repositório.
 - **Demo:** `tp3/scripts/run_matrix.sh`, `tp3/scripts/store_fault_probe.py`,
-  `tp3/evidencias/` e dashboard Grafana `tp3-store`.
+  `tp3/evidencias/aws-vm/`, `tp3/evidencias/` e dashboard Grafana `tp3-store`.
 
 **Perguntas?** Obrigado.
 

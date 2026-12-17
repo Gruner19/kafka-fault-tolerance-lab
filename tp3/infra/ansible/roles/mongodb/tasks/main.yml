@@ -55,6 +55,9 @@
     content: |
       [Service]
       Restart=no
+      # Equivalente ao `docker stop -t 1`: não deixar o stop gracioso
+      # bloquear a injeção por 15 s e permitir que a carga termine antes dela.
+      TimeoutStopSec=1
     owner: root
     group: root
     mode: "0644"

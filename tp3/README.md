@@ -12,9 +12,14 @@ efetivamente aplicados.
   `readPreference:"primary"`; com N=3 a confirmação exige **2 de 3** membros.
 - **Deduplicação:** atômica no caminho de atualização de `R`, por
   `request_id = (client_id, secuencia)`.
-- **Evidência executada:** 10 cenários × 3 repetições no Docker local.
-- **Infra complementar:** 3 VMs AWS com um mongod por VM (opção A), em
-  `tp3/infra/`; a matriz entregue não depende dela.
+- **Evidência executada:** 10 cenários × 3 repetições no Docker local e nas
+  **4 VMs EC2** (3 VMs com `mongod` + Kafka do TP1 e a VM `monitor` com o
+  harness). Os números das tabelas correspondem à execução nas VMs; a evidência
+  compacta está em `tp3/evidencias/aws-vm/` e a reprodução local em
+  `tp3/evidencias/`.
+- **Infra das VMs:** `tp3/infra/` (Terraform + Ansible + guia de reutilização
+  das VMs do TP1); a injeção de falhas via SSH/systemd usa
+  `TP3_FAILURE_MODE=ssh`.
 
 ## 1. Arquitetura
 
@@ -104,9 +109,10 @@ tp3/
 │   ├── docker-compose.monitoring.yml # Prometheus + Grafana + 3 exporters
 │   ├── prometheus.yml
 │   └── grafana/dashboards/tp3-store.json
-├── infra/                            # Terraform + Ansible das 3 VMs (opcional)
+├── infra/                            # Terraform + Ansible das VMs AWS
 ├── scripts/                          # up/down/reset/init/probe/run/monitor
 ├── tests/                            # unitários
+├── evidencias/                       # compacto Docker local + aws-vm/
 └── output/                           # evidência gerada (ignorada no git)
 ```
 
@@ -114,11 +120,11 @@ tp3/
 
 | Componente | Versão |
 |---|---|
-| MongoDB | `mongo:8.0.38` (imagem oficial) |
-| Python | 3.14.4 no host de execução (requisito ≥3.10) |
+| MongoDB | `mongo:8.0.38` (imagem oficial) · 8.0 (apt) nas VMs |
+| Python | 3.14.4 (host local) · 3.12.3 (VM `monitor`) (requisito ≥3.10) |
 | PyMongo | 4.20.2 |
 | confluent-kafka | 2.15.1 (librdkafka do pacote) |
-| Kafka | 3.7.2 (KRaft, 1 nó em dev; TP2 usa 3 brokers/RF=3) |
+| Kafka | 3.7.2 (KRaft, 1 nó em dev; 3 brokers do TP1 nas VMs) |
 | pytest | 9.2.0 |
 | Prometheus | `prom/prometheus:v3.1.0` |
 | Grafana | `grafana/grafana:11.4.0` |
@@ -279,23 +285,42 @@ O `mongodb_exporter` complementa com `mongodb_ss_opcounters`,
 entre outras. O dashboard tem painéis de disponibilidade, contador/histórico de
 `R`, estado dos membros, lag, operações, conexões e oplog.
 
-## 11. Infraestrutura opcional de 3 VMs
+## 11. Infraestrutura em 4 VMs AWS (executada)
 
-`tp3/infra/` contém Terraform + Ansible para 3 VMs AWS (ou VMs locais), um
-mongod por VM, N=3. O contrato e a matriz não mudam; muda apenas o domínio de
-falha (VM inteira). O harness também aceita `TP3_FAILURE_MODE=ssh` para injetar
-as falhas via SSH + `systemctl`, com `TP3_MANAGE_MONGO=0` e
-`TP3_STORE_URI`/`TP3_BOOTSTRAP` apontando para as VMs. O playbook configura
-`enableTestCommands=1` (necessário para E4) e `Restart=no`; o cluster de
-laboratório fica sem autenticação de cliente, restrito por security group.
-Passo a passo em `tp3/infra/README.md`. A matriz entregue foi executada no
-Docker local; a infraestrutura é complementar e não exige credenciais no
-repositório.
+A matriz também foi executada nas **4 VMs EC2 existentes do usuário** (VPC
+`us-east-2`), reutilizando a infraestrutura do TP1:
+
+- `kafka-1`, `kafka-2` e `kafka-3`: broker Kafka do TP1 + `mongod` do `rs0`
+  co-localizado (um membro por VM, N=3, `mongodb_cache_gb=0.5` para dividir a
+  VM de 4 GB com o Kafka);
+- `monitor`: VM de 8 GB sem `mongod`/Docker, executando o harness Python 3.12
+  (5 nós Sync, 5 clientes, observador, verificador), com Prometheus/Grafana do
+  TP1 e o exporter da aplicação;
+- Store acessado por IPs privadas
+  (`mongodb://<priv1>:27017,<priv2>:27017,<priv3>:27017/?replicaSet=rs0`) e
+  Kafka via `kafka-1:9092,kafka-2:9092,kafka-3:9092`;
+- falhas injetadas via SSH + `systemctl` nas VMs (`TP3_FAILURE_MODE=ssh`,
+  `TP3_MANAGE_MONGO=0`, `TP3_SSH_USER=ubuntu`, agent forwarding `ssh -A` sem
+  copiar a chave privada), incluindo `enableTestCommands=1` para o
+  `failCommand` de E4, `Restart=no` para manter o membro caído e
+  `TimeoutStopSec=1` para o `stop` não atrasar a janela de E7/E9;
+- security group com regras self-SG para `27017` e `9216`; SSH/Kafka mantidos
+  como no TP1; nenhuma credencial ou chave é versionada.
+
+O contrato, os cenários e o verificador são exatamente os mesmos do Docker
+local; muda o domínio de falha (VM inteira, SSH/systemd real). O passo a passo
+de preparação, execução e coleta está em `tp3/infra/README.md`, e o harness
+também aceita VMs locais via `TP3_FAILURE_MODE=ssh`. A evidência compacta da
+execução nas VMs está em `tp3/evidencias/aws-vm/` (30 runs + agregados +
+manifesto); a execução Docker local permanece em `tp3/evidencias/`.
 
 ## 12. Resultados
 
-Os números completos estão em `tp3/output/report.md` e `tp3/output/aggregate.csv`.
-Resumo da matriz executada (3 repetições por cenário):
+Os números abaixo são da **execução nas 4 VMs AWS** (3 repetições por
+cenário), coletados em `tp3/evidencias/aws-vm/aggregate.csv` e
+`tp3/evidencias/aws-vm/report.md`. A execução Docker local, reproduzível sem
+nuvem, também terminou 30/30 PASS com os mesmos invariantes (evidência em
+`tp3/evidencias/`).
 
 <!-- RESULTADOS:START -->
 | Cenário | Falha | WC | Runs/PASS | Confirmados | Disponibilidade | Indisp. (s) | Recup. (s) | Lat. med. (s) | p95 (s) | Reenvios cliente | Duplicados | Confirmados perdidos |
@@ -351,18 +376,20 @@ de ponta a ponta nos logs do cliente, do nó e do Store.
   fraca; E9 força o rollback para tornar a perda observável.
 - **`retryWrites=false` de propósito.** O cliente controla o reenvio e preserva
   o `request_id`; habilitar retry automático do driver esconderia o contrato.
-- **Kafka local de 1 nó.** O foco do TP3 é o Store; o TP2 já demonstrou o
-  Cluster Sync com RF=3 na AWS. O protocolo B6 e os 5 nós são os mesmos.
+- **Kafka.** No Docker local o Kafka de desenvolvimento tem 1 nó; nas VMs AWS
+  foram usados os 3 brokers do TP1, com tópico RF=1 por cenário para isolar o
+  Store. O foco do TP3 é o Store; o protocolo B6 e os 5 nós são os mesmos do
+  TP2.
 - **`enableTestCommands=1` apenas no laboratório.** Necessário para o
   `failCommand` de E4; não seria usado em produção.
 - **Relógios.** Latências usam `mono_ns` por processo; a ordenação entre
   processos usa `ts_utc` e os snapshots do Store.
 - **Limite de recursos.** Os 3 mongod usam `wiredTigerCacheSizeGB=0.25` no host
-  local; em VMs o Ansible usa 1 GB.
+  local; nas VMs co-localizadas com Kafka o inventário usa 0.5 GB.
 - **Sem credenciais no repositório.** Nem o Docker local nem as VMs de
-  laboratório usam senha de cliente; nas VMs o security group restringe
-  27017/22/9216 ao cluster e ao host do harness. Em produção, habilitar
-  usuários, `security.authorization`, keyfile interno e TLS.
+  laboratório usam senha de cliente; nas VMs o security group tem regras
+  self-SG para 27017/9216 (SSH permaneceu como no TP1). Em produção, restringir
+  SSH e habilitar usuários, `security.authorization`, keyfile interno e TLS.
 
 ## 14. Entregáveis
 
@@ -372,13 +399,13 @@ de ponta a ponta nos logs do cliente, do nó e do Store.
 | Configuração do replica set | `tp3/docker/docker-compose.mongo.yml`, `tp3/scripts/init_mongo.py` |
 | Scripts de carga e falhas | `tp3/scripts/`, `tp3/src/harness/failure_controller.py`, `scenarios/` |
 | Hooks de falha | `tp3/src/store/hooks.py`, `failure_controller.py` |
-| Logs e snapshots | `tp3/output/<cenário>/<run_id>/` (completo) e `tp3/evidencias/` (compacto, versionado) |
+| Logs e snapshots | `tp3/output/<cenário>/<run_id>/` (completo) e `tp3/evidencias/` (Docker) / `tp3/evidencias/aws-vm/` (VMs AWS) (compacto, versionado) |
 | Verificador | `tp3/src/harness/verify_run.py` |
 | Agregador | `tp3/src/harness/aggregate.py` |
 | Prova de dedup/UNKNOWN | `tp3/scripts/store_fault_probe.py` |
 | Monitoramento | `tp3/monitoring/`, `tp3/src/monitoring/store_exporter.py` |
-| Infra 3 VMs | `tp3/infra/` |
-| Relatório | `RELATORIO_TP3.md`, `tp3/output/report.md` |
+| Infra 4 VMs AWS (3 mongod + monitor) | `tp3/infra/` |
+| Relatório | `RELATORIO_TP3.md`, `tp3/evidencias/aws-vm/report.md`, `tp3/output/report.md` |
 | Slides | `tp3/slides/TP3_APRESENTACAO.md` |
 
 ## 15. Solução de problemas

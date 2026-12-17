@@ -183,16 +183,16 @@ class MongoStore:
     def topology(self) -> dict:
         description = self.client.topology_description
         servers = []
-        for server in description.server_descriptions():
+        for address, server in description.server_descriptions().items():
             servers.append({
-                "address": server,
-                "type": str(description.server_type(server)),
-                "description": str(description.server_description(server)),
+                "address": address,
+                "type": server.server_type_name,
+                "description": str(server),
             })
         return {
             "topology_type": str(description.topology_type_name),
             "set_name": description.replica_set_name,
-            "servers": servers,
+            "servers": sorted(servers, key=lambda item: str(item["address"])),
             "primary_info": self.primary_info(max_age_s=0),
         }
 

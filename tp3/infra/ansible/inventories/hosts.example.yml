@@ -7,6 +7,8 @@ all:
     mongodb_version: "8.0"
     mongodb_replset: "rs0"
     mongodb_port: 27017
+    # 0.5 GB é seguro quando o mongod divide a VM com o broker Kafka do TP1.
+    mongodb_cache_gb: 0.5
   children:
     mongodb:
       hosts:

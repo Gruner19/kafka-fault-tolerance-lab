@@ -8,6 +8,8 @@ commitado sem perder a auditabilidade.
 
 Uso:
     .venv/bin/python tp3/scripts/package_evidence.py
+    .venv/bin/python tp3/scripts/package_evidence.py \
+        --out /tmp/opencode/tp3-output-aws --dest tp3/evidencias/aws-vm
 """
 
 from __future__ import annotations
@@ -79,11 +81,16 @@ def main(argv: Optional[list[str]] = None) -> int:
         manifest.append(package_run(run_dir, target))
 
     extras = []
-    for name in ("aggregate.csv", "report.md", "store_fault_probe.json"):
+    for name in ("aggregate.csv", "report.md", "store_fault_probe.json", "preflight.json"):
         source = output / name
         if source.exists():
             shutil.copy2(source, dest / name)
             extras.append(name)
+    if "preflight.json" not in extras:
+        candidates = sorted(output.glob("*/preflight.json"))
+        if candidates:
+            shutil.copy2(candidates[0], dest / "preflight.json")
+            extras.append("preflight.json")
 
     monitoring = sorted(output.glob("monitoring-*.md"))
     if monitoring:

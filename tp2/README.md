@@ -158,6 +158,55 @@ summary.json          métricas do run
 *.out.log / *.err.log saída dos processos
 ```
 
+### 4.3.1 `all` vs. extensão semáforo
+
+O comando `run_remote_tp2.sh <IP> all` executa **apenas os 5 cenários
+obrigatórios**, todos com `capacity=1` (mutex B6). As extensões de semáforo são
+cenários separados e **não entram em `all`**:
+
+| Execução | Cenários | K | Runs | Verificação |
+|---|---|---:|---:|---|
+| `run_remote_tp2.sh <IP> all` | 5 obrigatórios | 1 | 14 (3+3+3+3+2) | V1–V8 padrão |
+| `... extension-semaphore` | semáforo K=2 | 2 | 2 | V1/V6 adaptadas; V4 omitida |
+| `... extension-semaphore-k3` | semáforo K=3 | 3 | 2 | V1/V6 adaptadas; V4 omitida |
+
+Por isso a execução AWS registrada tem **14/14 PASS** (só os obrigatórios);
+a extensão foi validada em local, somando **18/18 PASS** com K=2 e K=3.
+
+Para rodar tudo na AWS, são três invocações:
+
+```bash
+tp2/scripts/run_remote_tp2.sh <IP_PUBLICO_MONITOR> all
+tp2/scripts/run_remote_tp2.sh <IP_PUBLICO_MONITOR> extension-semaphore
+tp2/scripts/run_remote_tp2.sh <IP_PUBLICO_MONITOR> extension-semaphore-k3
+```
+
+Cada invocação cria um `tp2/output/remote-<timestamp>/` próprio, com seu
+agregado. Para um **único relatório com os 7 cenários**, rode localmente no
+mesmo `--out`:
+
+```bash
+cd tp2
+OUT="output/completo-$(date +%Y%m%d-%H%M%S)"
+for s in control-no-sync normal high-contention uneven-load scale-10 \
+         extension-semaphore extension-semaphore-k3; do
+  .venv/bin/python src/harness/run_experiment.py \
+    --scenario "src/harness/scenarios/$s.yaml" --out "$OUT"
+done
+.venv/bin/python src/harness/aggregate.py --root "$OUT" --out "$OUT/agregado"
+```
+
+Ou combine os diretórios remotos antes de agregar:
+
+```bash
+COMBINED="output/completo-$(date +%Y%m%d-%H%M%S)"
+mkdir -p "$COMBINED"
+cp -r output/remote-<ts-all>/output/{control-no-sync,normal,high-contention,uneven-load,scale-10} "$COMBINED"/
+cp -r output/remote-<ts-k2>/output/extension-semaphore "$COMBINED"/
+cp -r output/remote-<ts-k3>/output/extension-semaphore-k3 "$COMBINED"/
+.venv/bin/python src/harness/aggregate.py --root "$COMBINED" --out "$COMBINED/agregado"
+```
+
 ### 4.4 Agregação
 
 ```bash
@@ -399,11 +448,85 @@ O `meta.json` de cada run registra `partition_detail` com réplicas `[1, 2, 3]`
 e ISR `[1, 2, 3]`, além de `min.insync.replicas=2` e `cleanup.policy=delete`.
 Evidência: `output/remote-20261109-165021/`.
 
+### 9.3 Prova controlada com um broker fora do ar
+
+Prova complementar de tolerância a falhas: **um dos três brokers foi derrubado
+em pleno run** para verificar que o protocolo continua correto com `acks=all` e
+`min.insync.replicas=2`, sem perda de registros nem violação de exclusão mútua.
+
+Método (falha graciosa, sem alterar IPs):
+
+1. O run foi iniciado com `TP2_KEEP_TOPIC=1` e `--requests 10` para tornar o
+   tópico inspecionável e a janela de falha mais fácil de acertar.
+2. Assim que o observador registrou o primeiro `BEGIN` (carga real em curso),
+   executou-se `sudo systemctl stop kafka` em **kafka-3**.
+3. Ao final do run, `kafka` foi reiniciado em kafka-3 e o ISR foi acompanhado
+   até voltar aos três brokers.
+
+| Momento | ISR da partição 0 | Under-replicated | Offline partitions | Controller ativo |
+|---|---|---|---:|---:|---|
+| Antes da falha | `1,2,3` | — | 0 | 1 |
+| Com kafka-3 parado | `1,2` | 27 | 0 | 1 |
+| Após reinício | `1,2,3` | 0 | 0 | 1 |
+
+O líder permaneceu em kafka-1: com `RF=3` e `min.insync.replicas=2`, a perda de
+um broker reduz o ISR para 2, mas ainda há réplicas suficientes para o
+`acks=all` confirmar cada escrita.
+
+Resultado do run `normal-20261119-131112-s2026-r1-2415` (seed 2026):
+
+| Métrica | Valor |
+|---|---|
+| Runs / verificações | 1/1 PASS, V1–V8 OK |
+| Pedidos | 50/50 `COMMITTED` |
+| Registros no log do Kafka | 100 (offsets `0–99`, contíguos) |
+| Entregas por nó | 100 em cada um dos 5 nós (`digests_equal=true`) |
+| Violações de invariante (V6) | 0 |
+| `ERROR` / timeout | nenhum |
+| Espera local (n=50) | mín. 2,3 ms · mediana 64,5 ms · máx. 2,45 s |
+| Mensagens por entrada | 12,0 (teórico 12) |
+| Duração | 52,5 s (carga 45,1 s) |
+
+O tópico tem 1 partição, `RF=3`, `min.insync.replicas=2`,
+`cleanup.policy=delete` e `retention.ms=86400000`; o leader era kafka-1 durante
+toda a prova. Evidência:
+`output/remote-20261119-101056/output/normal/normal-20261119-131112-s2026-r1-2415/`.
+
+Reprodução:
+
+```bash
+# 1) iniciar o run em background e aguardar o primeiro BEGIN no observer
+TP2_KEEP_TOPIC=1 TP2_EXTRA_ARGS="--repetitions 1 --requests 10" \
+  tp2/scripts/run_remote_tp2.sh <IP_PUBLICO_MONITOR> normal &
+
+# 2) com carga em curso, derrubar kafka-3
+ssh -i "$KEY" ubuntu@<IP_PUBLICO_KAFKA3> 'sudo systemctl stop kafka'
+
+# 3) após o run, reiniciar e conferir o ISR
+ssh -i "$KEY" ubuntu@<IP_PUBLICO_KAFKA3> 'sudo systemctl start kafka'
+/opt/kafka/bin/kafka-topics.sh --bootstrap-server kafka-1:9092 \
+  --describe --topic r-events-normal-20261119-131112-s2026-r1-2415
+```
+
+O tópico foi mantido para inspeção. Para removê-lo:
+
+```bash
+/opt/kafka/bin/kafka-topics.sh --bootstrap-server kafka-1:9092 \
+  --delete --topic r-events-normal-20261119-131112-s2026-r1-2415
+```
+
+> Esta prova é **complementar**: usa 1 repetição e 10 pedidos por cliente, por
+> isso não entra no agregado de 14/14 runs. Ela demonstra tolerância à perda de
+> **um** broker; com dois brokers fora, o quórum KRaft (3 voters) é perdido.
+
 ## 10. Decisões e limitações
 
 - Decisões detalhadas em [`DECISIONES.md`](DECISIONES.md) (D1–D13).
 - O TP2 não implementa falhas, recuperação, replicação de estado nem consenso;
   assume ausência de perdas durante os experimentos, como pede a spec.
+  A prova da §9.3 exercita apenas a tolerância da **infraestrutura** Kafka a um
+  broker fora: o protocolo em si não detecta nós mortos nem recupera entradas
+  órfãs na fila.
 - `COMMITTED` significa "terminou o acesso simulado", não persistência.
 - O MCP serve apenas para desenvolvimento/verificação de configuração; não
   participa do protocolo nem da evidência.
