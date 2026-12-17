@@ -9,10 +9,10 @@ tp2/output/fase*/
 __pycache__/
 
 # Terraform
-terraform/.terraform/
-terraform/.terraform.lock.hcl
-terraform/*.tfstate*
-terraform/*.tfvars
+tp1/terraform/.terraform/
+tp1/terraform/.terraform.lock.hcl
+tp1/terraform/*.tfstate*
+tp1/terraform/*.tfvars
 
 # TP3: dados locais, monitoramento e inventário gerado
 tp3/docker/data/
@@ -23,8 +23,8 @@ tp3/infra/terraform/*.tfstate*
 tp3/infra/terraform/*.tfvars
 tp3/infra/ansible/inventories/hosts.yml
 
-# Inventario generado por render_inventory.sh
-ansible/inventories/hosts.yml
+# Inventarios generados/locales
+tp1/ansible/inventories/hosts.yml
 
 # Claves y secretos
 *.pem
@@ -32,7 +32,7 @@ ansible/inventories/hosts.yml
 
 # Entornos Python
 .venv/
-scripts/app/.venv/
+tp1/scripts/app/.venv/
 venv/
 env/
 *.egg-info/

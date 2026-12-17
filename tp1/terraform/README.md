@@ -13,10 +13,10 @@ Ansible en una segunda fase.
 
 ## Uso
 ```bash
-cd terraform
+cd tp1/terraform
 terraform init
 terraform apply        # crea las instancias (+ cloud-init)
-# Terraform escribe ansible/inventories/hosts.yml automáticamente
+# Terraform escribe tp1/ansible/inventories/hosts.yml automáticamente
 terraform output -json # IPs y comandos de túnel
 ```
 

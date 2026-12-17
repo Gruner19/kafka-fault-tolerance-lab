@@ -17,12 +17,12 @@
 
 | Qué | Dónde mirar | Por qué importa |
 |---|---|---|
-| Librería cliente Kafka y versión | `scripts/app/requirements.txt`, `order-producer.py` | `kafka-python` **no soporta producer idempotente**; ver sección 5 |
+| Librería cliente Kafka y versión | `tp1/scripts/app/requirements.txt`, `order-producer.py` | `kafka-python` **no soporta producer idempotente**; ver sección 5 |
 | Versión de Python en `monitor` | SSH a la VM, `python3 --version` | Define sintaxis y dependencias |
-| Cómo `kafka-1` resuelve a IP privada desde `monitor` | `/etc/hosts` del monitor, rol Ansible `monitoring`, `scripts/run_remote_experiment.sh` | Los clientes deben correr donde esas IP son alcanzables |
-| Cómo `run_remote_experiment.sh` copia scripts, crea venv y trae resultados | `scripts/run_remote_experiment.sh` | TP2 debe reutilizar ese patrón |
-| Convenciones de salida (`summary.json`, `raw_series.csv`, `report.html`) | `experiments/experiment_runner.py`, `output/` | Mantener el mismo estilo |
-| Security Groups / puertos abiertos | `terraform/main.tf` | Si todo corre en `monitor` no hay que abrir nada nuevo |
+| Cómo `kafka-1` resuelve a IP privada desde `monitor` | `/etc/hosts` del monitor, rol Ansible `monitoring`, `tp1/scripts/run_remote_experiment.sh` | Los clientes deben correr donde esas IP son alcanzables |
+| Cómo `run_remote_experiment.sh` copia scripts, crea venv y trae resultados | `tp1/scripts/run_remote_experiment.sh` | TP2 debe reutilizar ese patrón |
+| Convenciones de salida (`summary.json`, `raw_series.csv`, `report.html`) | `tp1/experiments/experiment_runner.py`, `tp1/output/` | Mantener el mismo estilo |
+| Security Groups / puertos abiertos | `tp1/terraform/main.tf` | Si todo corre en `monitor` no hay que abrir nada nuevo |
 
 ---
 
@@ -30,9 +30,9 @@
 
 - **Infra AWS EC2**, 4 VMs `t3.medium` (2 vCPU, 4 GB), Ubuntu 22.04: `kafka-1/2/3` (broker+controller KRaft, Kafka **3.7.2**) y `monitor` (Prometheus 2.48.0, Grafana, kafka-exporter 1.7.0, JMX exporter 1.0.1).
 - Configuración del clúster: `default.replication.factor=3`, `min.insync.replicas=2`, **`num.partitions=3`** (¡trampa! ver 5.1), listeners `PLAINTEXT:9092`, `CONTROLLER:9093`.
-- Despliegue: Terraform (opcional) + Ansible (`ansible/site.yml`, roles `broker` y `monitoring`).
-- Kafka **anuncia IPs privadas**: los clientes deben correr dentro de la VPC (en `monitor`), nunca desde la máquina local. Acceso a Grafana/Prometheus por túnel SSH (`scripts/tunnels.sh`).
-- Ejecución de experimentos: `scripts/run_remote_experiment.sh <IP_MONITOR> <escenario>.yaml` copia scripts al monitor, crea venv temporal, ejecuta, y trae resultados a `output/remote-<timestamp>/`. **La clave privada nunca se copia al monitor.**
+- Despliegue: Terraform (opcional) + Ansible (`tp1/ansible/site.yml`, roles `broker` y `monitoring`).
+- Kafka **anuncia IPs privadas**: los clientes deben correr dentro de la VPC (en `monitor`), nunca desde la máquina local. Acceso a Grafana/Prometheus por túnel SSH (`tp1/scripts/tunnels.sh`).
+- Ejecución de experimentos: `tp1/scripts/run_remote_experiment.sh <IP_MONITOR> <escenario>.yaml` copia scripts al monitor, crea venv temporal, ejecuta, y trae resultados a `tp1/output/remote-<timestamp>/`. **La clave privada nunca se copia al monitor.**
 - Las IP públicas cambian al reiniciar las VMs; las privadas son estables (`172.31.x.x`). Pasar siempre la IP del monitor como parámetro, no hardcodearla.
 - Limitación conocida: `kafka_server_brokertopicmetrics_messagesin_total` **no tiene etiqueta `topic`** → no sirve para aislar tráfico del protocolo.
 

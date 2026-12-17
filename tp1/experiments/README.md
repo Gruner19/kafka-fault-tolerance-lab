@@ -5,7 +5,7 @@ y genera análisis + reporte para documentar el comportamiento del clúster.
 
 ## Flujo
 ```
-túnel (scripts/tunnels.sh)         → prometheus_url localhost:9090
+túnel (tp1/scripts/tunnels.sh)     → prometheus_url localhost:9090
 python3 experiment_runner.py --scenario scenarios/broker-failure.yaml
         │
         ├─ lanza order-producer.py + order-consumer.py
@@ -52,7 +52,7 @@ experimento dentro de la VM `monitor`:
 
 ```bash
 ssh-add /home/gruner-sanchez/Descargas/SSH/kafka-cluster-key.pem
-./scripts/run_remote_experiment.sh 18.220.154.71 full-restart.yaml
+tp1/scripts/run_remote_experiment.sh 18.220.154.71 full-restart.yaml
 ```
 
 El launcher usa SSH agent forwarding, instala las dependencias en un entorno

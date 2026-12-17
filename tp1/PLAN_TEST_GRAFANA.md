@@ -18,7 +18,7 @@ ssh -i ~/Descargas/SSH/kafka-cluster-key.pem \
 
 En Grafana:
 1. Dashboards → Import
-2. Cargar archivo: `monitor/grafana/dashboard-fault-tolerance.json`
+2. Cargar archivo: `tp1/monitor/grafana/dashboard-fault-tolerance.json`
 3. Datasource: `Prometheus`
 4. El dashboard muestra 6 paneles: under-replicated, offline partitions, active controller, consumer lag, throughput, ISR shrinks.
 

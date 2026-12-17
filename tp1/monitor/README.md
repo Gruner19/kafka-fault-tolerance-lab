@@ -3,17 +3,17 @@ localización: este directorio replica la estructura de la VM `monitor`.
 | Ruta | Archivo | Uso |
 |---|---|---|
 | `monitor/prometheus/prometheus.yml` | Plantilla de Prometheus | Referencia; la versión con IPs reales la genera Ansible |
-| `monitor/grafana/dashboard-fault-tolerance.json` | Dashboard de tolerancia a fallos | Importar en Grafana → Dashboards → Import |
-| `monitor/grafana/dashboard-tp2.json` | Dashboard de envío/recepción del TP2 | Importar en Grafana → Dashboards → Import |
+| `tp1/monitor/grafana/dashboard-fault-tolerance.json` | Dashboard de tolerancia a fallos | Importar en Grafana → Dashboards → Import |
+| `tp1/monitor/grafana/dashboard-tp2.json` | Dashboard de envío/recepción del TP2 | Importar en Grafana → Dashboards → Import |
 | `monitor/exporters/` | Config JMX + units systemd | Desplegadas vía Ansible en brokers y monitor |
 
 ### Importar el dashboard de Grafana
-Tras abrir los túneles (`scripts/tunnels.sh`):
+Tras abrir los túneles (`tp1/scripts/tunnels.sh`):
 1. `http://localhost:3000` (admin/admin).
-2. **Dashboards → Import** → `monitor/grafana/dashboard-fault-tolerance.json`.
+2. **Dashboards → Import** → `tp1/monitor/grafana/dashboard-fault-tolerance.json`.
 3. Seleccionar el datasource `Prometheus`.
 
-Para el TP2, importe `monitor/grafana/dashboard-tp2.json` (UID
+Para el TP2, importe `tp1/monitor/grafana/dashboard-tp2.json` (UID
 `kafka-tp2-envio-recepcion`, ruta `/d/kafka-tp2-envio-recepcion/`). Ese
 dashboard muestra el envío (`messagesin_total`, `bytesin_total`, log end
 offset) y la recepción (`bytesout_total`). El TP2 usa

@@ -229,9 +229,10 @@ def main(argv: Optional[list[str]] = None) -> int:
     summary_text = summary(rows)
 
     inject(ROOT / "tp3" / "README.md", "RESULTADOS", full)
-    inject(ROOT / "RELATORIO_TP3.md", "RESUMO_NUMEROS", summary_text)
-    inject(ROOT / "RELATORIO_TP3.md", "TABELA_RESULTADOS", full)
-    inject(ROOT / "RELATORIO_TP3.md", "LEITURA_CENARIOS", scenario_reading)
+    report = ROOT / "tp3" / "RELATORIO_TP3.md"
+    inject(report, "RESUMO_NUMEROS", summary_text)
+    inject(report, "TABELA_RESULTADOS", full)
+    inject(report, "LEITURA_CENARIOS", scenario_reading)
     slides = ROOT / "tp3" / "slides" / "TP3_APRESENTACAO.md"
     inject(slides, "RESULTADOS_F21", table([r for r in rows if short(r["scenario"]) in {"E2", "E3"}], False))
     inject(slides, "RESULTADOS_F23", table([r for r in rows if short(r["scenario"]) in {"E4", "E5", "E6", "E7"}], False))

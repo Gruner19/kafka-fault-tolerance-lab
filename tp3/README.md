@@ -422,7 +422,7 @@ de ponta a ponta nos logs do cliente, do nó e do Store.
 | Prova de dedup/UNKNOWN | `tp3/scripts/store_fault_probe.py` |
 | Monitoramento | `tp3/monitoring/`, `tp3/src/monitoring/store_exporter.py` |
 | Infra 4 VMs AWS (3 mongod + monitor) | `tp3/infra/` |
-| Relatório | `RELATORIO_TP3.md`, `tp3/evidencias/report.md`, `tp3/output/report.md` (gerado localmente) |
+| Relatório | `tp3/RELATORIO_TP3.md`, `tp3/evidencias/report.md`, `tp3/output/report.md` (gerado localmente) |
 | Slides | `tp3/slides/TP3_APRESENTACAO.md` |
 
 ## 15. Solução de problemas

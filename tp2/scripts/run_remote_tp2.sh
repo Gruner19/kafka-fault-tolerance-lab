@@ -2,7 +2,7 @@
 # Executa o TP2 na VM "monitor" da AWS e traz os resultados para o host.
 #
 # A chave privada NUNCA é copiada para a VM: usa-se o ssh-agent (encaminhado
-# com `ssh -A`) exatamente como em `scripts/run_remote_experiment.sh` do TP1.
+# com `ssh -A`) exatamente como em `tp1/scripts/run_remote_experiment.sh`.
 #
 # Uso:
 #   ssh-add "$SSH_PRIVATE_KEY"

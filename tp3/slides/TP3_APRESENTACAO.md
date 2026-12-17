@@ -315,4 +315,4 @@ replicação. E9 transforma a possibilidade em perda observada (84 no total).
 
 **Perguntas?** Obrigado.
 
-- Repositório: `tp3/` · Relatório: `RELATORIO_TP3.md`
+- Repositório: `tp3/` · Relatório: `tp3/RELATORIO_TP3.md`

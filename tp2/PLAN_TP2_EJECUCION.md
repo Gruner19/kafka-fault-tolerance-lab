@@ -3,7 +3,7 @@
 > Documento interno de trabajo (español). Los entregables del TP (`tp2/README.md`,
 > comentarios, logs legibles) van en **pt-BR** según la spec.
 
-Referencia: `SPEC_TP2_AGENTE_IA.md` (v. 2026-11-04).
+Referencia: `tp2/SPEC_TP2_AGENTE_IA.md` (v. 2026-11-04).
 
 ---
 
@@ -64,13 +64,13 @@ registrado global en OpenCode como `kafka`, con
 
 | Qué | Resultado |
 |---|---|
-| Cliente Kafka | `scripts/app/requirements.txt`: `confluent-kafka>=2.3.0`; instalado **2.15.1**. Soporta `enable.idempotence=true` → no hace falta el camino `kafka-python`. |
+| Cliente Kafka | `tp1/scripts/app/requirements.txt`: `confluent-kafka>=2.3.0`; instalado **2.15.1**. Soporta `enable.idempotence=true` → no hace falta el camino `kafka-python`. |
 | Python local | **3.14.4** (venv del repo). |
 | Python en `monitor` | **Pendiente**: Ubuntu 22.04 ⇒ probable 3.10. Comprobar por SSH. Escribir código compatible con 3.10 (sin `match`, sin PEP 695, `from __future__ import annotations`). |
-| `kafka-1` → IP privada en `monitor` | `ansible/roles/monitoring/tasks/main.yml` línea 70: el rol escribe los brokers en `/etc/hosts` del monitor. Los clientes corren allí. |
-| Patrón de ejecución remota | `scripts/run_remote_experiment.sh`: copia con `scp`, crea venv, `sed` de `bootstrap`, ejecuta y trae `output/`. Reutilizar tal cual. |
-| Convenciones de salida | `output/<escenario>/{summary.json, raw_series.csv, report.html, preflight.json}` en `experiments/experiment_runner.py`. Mantener estilo en `tp2/output/`. |
-| Security Groups | `terraform/main.tf`: 9092/9093 abiertos, pero `advertised.listeners` usa IP privada ⇒ no alcanzable desde el host. |
+| `kafka-1` → IP privada en `monitor` | `tp1/ansible/roles/monitoring/tasks/main.yml` línea 70: el rol escribe los brokers en `/etc/hosts` del monitor. Los clientes corren allí. |
+| Patrón de ejecución remota | `tp1/scripts/run_remote_experiment.sh`: copia con `scp`, crea venv, `sed` de `bootstrap`, ejecuta y trae `output/`. Reutilizar tal cual. |
+| Convenciones de salida | `tp1/output/<escenario>/{summary.json, raw_series.csv, report.html, preflight.json}` en `tp1/experiments/experiment_runner.py`. Mantener estilo en `tp2/output/`. |
+| Security Groups | `tp1/terraform/main.tf`: 9092/9093 abiertos, pero `advertised.listeners` usa IP privada ⇒ no alcanzable desde el host. |
 | Docker | `docker 29.1.3`, `docker compose 2.40.3`. Suficiente para el Kafka de dev. |
 
 Decisiones iniciales a registrar en `tp2/DECISIONES.md`:
@@ -242,7 +242,7 @@ Entregables:
 - Logs seleccionados: un acceso concreto con `queue_head`/`queue_len` que explique
   "por qué entró uno y esperaron los demás".
 - `.gitignore` aditivo (`tp2/output/`, `tp2/.venv/`, `*.jsonl` salvo evidencia elegida).
-- Dashboard `monitor/grafana/dashboard-tp2.json` (envío/recepción) y runbook de
+- Dashboard `tp1/monitor/grafana/dashboard-tp2.json` (envío/recepción) y runbook de
   Grafana en `tp2/README.md` §8.1 e `tp2/AWS.md` §5.1.
 - Checklist de sección 13.
 
@@ -292,7 +292,7 @@ Aceptación: checklist completo; sin credenciales; reproducibilidad (semillas/ve
 | 4 — Harness/verificador | ✅ completada | `tp2/output/fase4/normal/normal-20261104-190224-s2026-r1-45a6` (3 nós/5 pedidos, V1–V8 `PASS`) e `tp2/output/fase4/control-no-sync/control-no-sync-20261104-190229-s3101-r1-a4b3` (`overlaps=14`) |
 | 5 — Escenarios | ✅ completada | 7 YAML (5 obligatorios + 2 extensión semáforo); **18/18 runs PASS**: `control-no-sync` 3/3, `normal` 3/3, `high-contention` 3/3, `uneven-load` 3/3, `scale-10` 2/2, `extension-semaphore` K=2 2/2, `extension-semaphore-k3` K=3 2/2; `output/agregado/{aggregate.csv,report.md}` |
 | 6 — AWS | ✅ completada | Preflight OK; **14/14 runs PASS** (V1–V8) em `tp2/output/remote-20261109-165021/` e revalidado em `tp2/output/remote-20261109-193128/` (RF=3, ISR=2, 3 brokers; brokers `c7i-flex.large` 4 GB + `monitor` `m7i-flex.large` 8 GB, Ubuntu 24.04.5/Python 3.12.3): `control-no-sync` 3/3, `normal` 3/3, `high-contention` 3/3, `uneven-load` 3/3, `scale-10` 2/2 |
-| 7 — Entrega | ✅ local (slides pendientes) | `tp2/README.md` pt-BR con hipótesis/resultados y runbook de Grafana (§8.1), `tp2/AWS.md` §5.1, `monitor/grafana/dashboard-tp2.json` (UID `kafka-tp2-envio-recepcion`), `DECISIONES.md` D1–D13, evidencia en `output/agregado/evidence_access.md`; slides son fase posterior |
+| 7 — Entrega | ✅ local (slides pendientes) | `tp2/README.md` pt-BR con hipótesis/resultados y runbook de Grafana (§8.1), `tp2/AWS.md` §5.1, `tp1/monitor/grafana/dashboard-tp2.json` (UID `kafka-tp2-envio-recepcion`), `DECISIONES.md` D1–D13, evidencia en `output/agregado/evidence_access.md`; slides son fase posterior |
 
 Artefactos creados/actualizados:
 

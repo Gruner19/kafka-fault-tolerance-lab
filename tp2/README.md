@@ -310,7 +310,7 @@ Grafana. Para evidenciar envio e recepção:
 1. Abra os túneles SSH (Grafana em `localhost:3000`, Prometheus em `9090`):
 
 ```bash
-./scripts/tunnels.sh <IP_PUBLICO_MONITOR>
+tp1/scripts/tunnels.sh <IP_PUBLICO_MONITOR>
 # equivalente manual:
 ssh -i "$SSH_PRIVATE_KEY" -N \
   -L 3000:localhost:3000 \
@@ -320,7 +320,7 @@ ssh -i "$SSH_PRIVATE_KEY" -N \
 
 2. Acesse `http://localhost:3000` (`admin`/`admin`) e abra o dashboard
    **Kafka TP2 - envio e recepcao** (UID `kafka-tp2-envio-recepcion`,
-   arquivo `monitor/grafana/dashboard-tp2.json`).
+   arquivo `tp1/monitor/grafana/dashboard-tp2.json`).
 
 3. Rode um cenário mantendo o tópico para inspeção posterior:
 

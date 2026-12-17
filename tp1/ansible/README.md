@@ -10,7 +10,7 @@ Apply tras `terraform apply`. Configura, formatea e inicia:
 
 ## Cómo ejecutar
 ```bash
-cd ansible
+cd tp1/ansible
 SSH_PRIVATE_KEY=/home/gruner-sanchez/Descargas/SSH/kafka-cluster-key.pem ansible-playbook -i inventories/hosts.yml site.yml
 ```
 

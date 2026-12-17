@@ -21,13 +21,13 @@ O IP público muda quando a VM é parada/iniciada. O IP privado (usado em
 regenere-o:
 
 ```bash
-cd terraform
+cd tp1/terraform
 terraform output            # confira IPs públicos/privados
 ./render_inventory.sh <priv1,priv2,priv3> <pub1,pub2,pub3> <monitor_priv> <monitor_pub>
 ```
 
 Também é possível atualizar apenas o `ansible_host` da `monitor` em
-`ansible/inventories/hosts.yml`; o script do TP2 recebe o IP público como
+`tp1/ansible/inventories/hosts.yml`; o script do TP2 recebe o IP público como
 argumento e não lê o inventário.
 
 ## 2. Preparação da `monitor`
@@ -130,7 +130,7 @@ são publicados no tópico `r-events-<run_id>` e aparecem nas métricas do Kafka
 1. Abra o túnel para Grafana e Prometheus:
 
 ```bash
-./scripts/tunnels.sh <IP_PUBLICO_MONITOR>
+tp1/scripts/tunnels.sh <IP_PUBLICO_MONITOR>
 # equivalente manual:
 ssh -i "$SSH_PRIVATE_KEY" -N \
   -L 3000:localhost:3000 \
@@ -140,13 +140,13 @@ ssh -i "$SSH_PRIVATE_KEY" -N \
 
 2. Em `http://localhost:3000` (`admin`/`admin`), abra o dashboard
    **Kafka TP2 - envio e recepcao** (UID `kafka-tp2-envio-recepcion`).
-   O JSON versionado está em `monitor/grafana/dashboard-tp2.json`; para
+   O JSON versionado está em `tp1/monitor/grafana/dashboard-tp2.json`; para
    reimportar:
 
 ```bash
 curl -s -u admin:admin -H 'Content-Type: application/json' \
   -X POST http://localhost:3000/api/dashboards/db \
-  -d "{\"dashboard\": $(cat monitor/grafana/dashboard-tp2.json), \"overwrite\": true}"
+  -d "{\"dashboard\": $(cat tp1/monitor/grafana/dashboard-tp2.json), \"overwrite\": true}"
 ```
 
 3. Rode o cenário mantendo o tópico para inspeção:

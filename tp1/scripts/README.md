@@ -8,8 +8,8 @@
 
 ## Uso de túneles
 ```bash
-./scripts/tunnels.sh                      # usa la IP del terraform output / inventario
-./scripts/tunnels.sh 54.XXX.XXX.28        # o pasa la IP explícita
+tp1/scripts/tunnels.sh                    # usa la IP del terraform output / inventario
+tp1/scripts/tunnels.sh 54.XXX.XXX.28      # o pasa la IP explícita
 ```
 Después:
 - Grafana → http://localhost:3000

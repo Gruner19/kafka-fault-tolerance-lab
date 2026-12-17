@@ -212,7 +212,7 @@ Dashboard importado na `monitor` (13.59.155.120):
 
 - **Título:** Kafka TP2 - envio e recepcao
 - **UID:** `kafka-tp2-envio-recepcion`
-- **Arquivo:** `monitor/grafana/dashboard-tp2.json`
+- **Arquivo:** `tp1/monitor/grafana/dashboard-tp2.json`
 - **URL:** `http://localhost:3000/d/kafka-tp2-envio-recepcion/kafka-tp2-envio-e-recepcao` (via túnel SSH)
 
 **Painéis e PromQL:**
@@ -300,7 +300,7 @@ tp2/scripts/run_remote_tp2.sh 13.59.155.120 extension-semaphore-k3
 ### 7.6 Grafana
 
 ```bash
-./scripts/tunnels.sh 13.59.155.120
+tp1/scripts/tunnels.sh 13.59.155.120
 # Acesse http://localhost:3000 (admin/admin)
 # Dashboard: Kafka TP2 - envio e recepcao
 ```
@@ -362,5 +362,5 @@ O sistema está pronto para entrega, faltando apenas os slides (fase posterior).
 - `tp2/DECISIONES.md` — decisões D1–D9
 - `tp2/output/agregado/report.md` — relatório agregado dos runs
 - `tp2/output/agregado/evidence_access.md` — evidência de acesso concreto
-- `monitor/grafana/dashboard-tp2.json` — dashboard de envio/recepção
-- `PLAN_TP2_EJECUCION.md` — plano por fases (fase 7 concluída)
+- `tp1/monitor/grafana/dashboard-tp2.json` — dashboard de envio/recepção
+- `tp2/PLAN_TP2_EJECUCION.md` — plano por fases (fase 7 concluída)

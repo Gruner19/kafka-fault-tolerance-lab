@@ -4,7 +4,7 @@
 > diseño. La implementación ya existe: la matriz E0–E9 archivada es de Docker
 > local (30/30 PASS); Prometheus/Grafana fueron verificados en AWS, pero la
 > matriz AWS todavía no tiene runs archivados. Para instrucciones vigentes,
-> consultar `tp3/README.md`, `tp3/infra/README.md` y `RELATORIO_TP3.md`.
+> consultar `tp3/README.md`, `tp3/infra/README.md` y `tp3/RELATORIO_TP3.md`.
 >
 > Referencia: enunciado TP3 BCC362 (2026) y solución TP2 existente en `tp2/`.
 

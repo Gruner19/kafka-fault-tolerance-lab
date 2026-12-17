@@ -3,6 +3,9 @@
 > Documento de contexto vivo para retomar el proyecto rápidamente y para que
 > el asistente (opencode) tenga el contexto completo ante futuras consultas.
 > **Última actualización:** 2026-09-18
+>
+> Este archivo está dentro de `tp1/`; los caminos y comandos de este documento
+> son relativos a esa carpeta, salvo cuando se indique `tp2/` o `tp3/`.
 
 ---
 
@@ -54,31 +57,17 @@ Reenvíos a la VM monitor:
 ## 3. Estructura del repositorio
 
 ```
-.
-├── README.md
-├── PROYECTO_CONTEXTO.md          ← este documento
-├── terraform/                    # [OPCIONAL] para SI las VMs NO existen aún
-│   ├── main.tf, variables.tf, outputs.tf, versions.tf
-│   ├── render_inventory.sh       # genera ansible/inventories/hosts.yml
-│   └── cloud-init/{kafka-node,monitor-node}.sh
-├── ansible/                      # ← VÍA PRINCIPAL para VMs existentes
-│   ├── site.yml
-│   ├── inventories/hosts.yml     # ← VINCULA LAS VMs AL SISTEMA (editar aquí)
-│   └── roles/
-│       ├── broker/               # instala+configura Kafka y KRaft
-│       └── monitoring/           # instala+configura Prometheus/Grafana/exporters
-├── monitor/                      # referencias + dashboard Grafana importable
-│   ├── prometheus/prometheus.yml.reference
-│   ├── grafana/dashboard-fault-tolerance.json
-│   └── exporters/
-├── scripts/
-│   ├── tunnels.sh                # abre túneles SSH
-│   └── app/{order-producer,order-consumer}.py
-├── experiments/
-│   ├── experiment_runner.py      # captura métricas, inyecta fallos, genera reporte
-│   ├── scenarios/{broker-failure,full-restart,rebalance}.yaml
-│   └── README.md
-└── output/                       # resultados generados (por escenario)
+sistemas_distribuidos/
+├── tp1/                          # Kafka, infraestructura y monitoreo
+│   ├── README.md
+│   ├── ansible/
+│   ├── experiments/
+│   ├── monitor/
+│   ├── output/
+│   ├── scripts/
+│   └── terraform/
+├── tp2/                          # Exclusión mutua B6 sobre Kafka
+└── tp3/                          # Cluster Store MongoDB replicado
 ```
 
 ## 4. Inventario: cómo se vinculan las VMs (CLAVE)
@@ -128,7 +117,7 @@ cd ansible
 ansible-playbook -i inventories/hosts.yml site.yml
 
 # 3) túneles (dejar corriendo)
-./scripts/tunnels.sh <IP_PUBLICA_MONITOR>
+../scripts/tunnels.sh <IP_PUBLICA_MONITOR>
 
 # 4) crear topic (1 vez)
 /opt/kafka/bin/kafka-topics.sh --create --topic orders \
