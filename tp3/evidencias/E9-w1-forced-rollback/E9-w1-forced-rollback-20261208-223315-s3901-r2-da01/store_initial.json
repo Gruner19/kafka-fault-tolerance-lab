@@ -1,0 +1,254 @@
+{
+  "captured_at": "2026-12-09T01:33:15.611Z",
+  "members": [
+    {
+      "host": "127.0.0.1:27017",
+      "captured_at": "2026-12-09T01:33:15.559Z",
+      "hello": {
+        "isWritablePrimary": false,
+        "secondary": true,
+        "setName": "rs0",
+        "primary": "127.0.0.1:27019",
+        "electionId": null,
+        "maxElectionId": null,
+        "setVersion": 1,
+        "maxSetVersion": null
+      },
+      "rs_status": {
+        "set": "rs0",
+        "term": 42,
+        "myState": 2,
+        "members": [
+          {
+            "name": "127.0.0.1:27017",
+            "state": 2,
+            "stateStr": "SECONDARY",
+            "health": 1.0,
+            "self": true
+          },
+          {
+            "name": "127.0.0.1:27018",
+            "state": 2,
+            "stateStr": "SECONDARY",
+            "health": 1.0,
+            "self": false
+          },
+          {
+            "name": "127.0.0.1:27019",
+            "state": 1,
+            "stateStr": "PRIMARY",
+            "health": 1.0,
+            "self": false
+          }
+        ]
+      },
+      "resource": null,
+      "oplog_tail": {
+        "ts": "Timestamp(1796779995, 2)",
+        "op": "c",
+        "ns": "tp3.$cmd",
+        "o": {
+          "create": "resource",
+          "idIndex": {
+            "v": 2,
+            "key": {
+              "_id": 1
+            },
+            "name": "_id_"
+          }
+        }
+      },
+      "error": null
+    },
+    {
+      "host": "127.0.0.1:27018",
+      "captured_at": "2026-12-09T01:33:15.582Z",
+      "hello": {
+        "isWritablePrimary": false,
+        "secondary": true,
+        "setName": "rs0",
+        "primary": "127.0.0.1:27019",
+        "electionId": null,
+        "maxElectionId": null,
+        "setVersion": 1,
+        "maxSetVersion": null
+      },
+      "rs_status": {
+        "set": "rs0",
+        "term": 42,
+        "myState": 2,
+        "members": [
+          {
+            "name": "127.0.0.1:27017",
+            "state": 2,
+            "stateStr": "SECONDARY",
+            "health": 1.0,
+            "self": false
+          },
+          {
+            "name": "127.0.0.1:27018",
+            "state": 2,
+            "stateStr": "SECONDARY",
+            "health": 1.0,
+            "self": true
+          },
+          {
+            "name": "127.0.0.1:27019",
+            "state": 1,
+            "stateStr": "PRIMARY",
+            "health": 1.0,
+            "self": false
+          }
+        ]
+      },
+      "resource": {
+        "counter": 0,
+        "version": 0,
+        "history_count": 0,
+        "request_ids": [],
+        "updated_at": "2026-12-09T01:33:15.515Z"
+      },
+      "oplog_tail": {
+        "ts": "Timestamp(1796779995, 3)",
+        "op": "i",
+        "ns": "tp3.resource",
+        "o": {
+          "_id": "R",
+          "counter": 0,
+          "created_at": "2026-12-09T01:33:15.515Z",
+          "history": [],
+          "updated_at": "2026-12-09T01:33:15.515Z",
+          "version": 0
+        }
+      },
+      "error": null
+    },
+    {
+      "host": "127.0.0.1:27019",
+      "captured_at": "2026-12-09T01:33:15.598Z",
+      "hello": {
+        "isWritablePrimary": true,
+        "secondary": false,
+        "setName": "rs0",
+        "primary": "127.0.0.1:27019",
+        "electionId": "7fffffff000000000000002a",
+        "maxElectionId": null,
+        "setVersion": 1,
+        "maxSetVersion": null
+      },
+      "rs_status": {
+        "set": "rs0",
+        "term": 42,
+        "myState": 1,
+        "members": [
+          {
+            "name": "127.0.0.1:27017",
+            "state": 2,
+            "stateStr": "SECONDARY",
+            "health": 1.0,
+            "self": false
+          },
+          {
+            "name": "127.0.0.1:27018",
+            "state": 2,
+            "stateStr": "SECONDARY",
+            "health": 1.0,
+            "self": false
+          },
+          {
+            "name": "127.0.0.1:27019",
+            "state": 1,
+            "stateStr": "PRIMARY",
+            "health": 1.0,
+            "self": true
+          }
+        ]
+      },
+      "resource": {
+        "counter": 0,
+        "version": 0,
+        "history_count": 0,
+        "request_ids": [],
+        "updated_at": "2026-12-09T01:33:15.515Z"
+      },
+      "oplog_tail": {
+        "ts": "Timestamp(1796779995, 3)",
+        "op": "i",
+        "ns": "tp3.resource",
+        "o": {
+          "_id": "R",
+          "counter": 0,
+          "created_at": "2026-12-09T01:33:15.515Z",
+          "history": [],
+          "updated_at": "2026-12-09T01:33:15.515Z",
+          "version": 0
+        }
+      },
+      "error": null
+    }
+  ],
+  "primaries": [
+    "127.0.0.1:27019"
+  ],
+  "states": [
+    {
+      "host": "127.0.0.1:27017",
+      "myState": 2,
+      "stateStr": "SECONDARY",
+      "counter": null,
+      "version": null,
+      "history_count": null,
+      "error": null
+    },
+    {
+      "host": "127.0.0.1:27018",
+      "myState": 2,
+      "stateStr": "SECONDARY",
+      "counter": 0,
+      "version": 0,
+      "history_count": 0,
+      "error": null
+    },
+    {
+      "host": "127.0.0.1:27019",
+      "myState": 1,
+      "stateStr": "PRIMARY",
+      "counter": 0,
+      "version": 0,
+      "history_count": 0,
+      "error": null
+    }
+  ],
+  "primary_info": {
+    "primary": "127.0.0.1:27019",
+    "is_writable_primary": true,
+    "set_name": "rs0",
+    "election_id": "7fffffff000000000000002a",
+    "max_election_id": null,
+    "term": 42,
+    "error": null,
+    "members": [
+      {
+        "name": "127.0.0.1:27017",
+        "state": 2,
+        "state_str": "SECONDARY",
+        "health": 1.0,
+        "self": false
+      },
+      {
+        "name": "127.0.0.1:27018",
+        "state": 2,
+        "state_str": "SECONDARY",
+        "health": 1.0,
+        "self": false
+      },
+      {
+        "name": "127.0.0.1:27019",
+        "state": 1,
+        "state_str": "PRIMARY",
+        "health": 1.0,
+        "self": true
+      }
+    ]
+  }
+}

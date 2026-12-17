@@ -1,0 +1,578 @@
+{
+  "scenario": "E0-baseline-majority",
+  "run_id": "E0-baseline-majority-20261208-222202-s3002-r3-345e",
+  "repetition": 3,
+  "seed": 3002,
+  "requests_total": 50,
+  "duration_s": 10.001,
+  "load_duration_s": 1.997,
+  "verification_ok": true,
+  "metrics": {
+    "client_latency_s": {
+      "count": 50,
+      "min": 0.033773118,
+      "median": 0.07687392600000001,
+      "p95": 0.11459345174999996,
+      "max": 0.15007916
+    },
+    "store_latency_s": {
+      "count": 50,
+      "min": 0.008987025,
+      "median": 0.014264525,
+      "p95": 0.026700753049999994,
+      "max": 0.031285658
+    },
+    "queue_wait_s": {
+      "count": 50,
+      "min": 0.009884931,
+      "median": 0.057005671499999994,
+      "p95": 0.08705648319999998,
+      "max": 0.122935378
+    },
+    "requests_total": 50,
+    "committed": 50,
+    "gave_up": 0,
+    "availability": 1.0,
+    "resends_client": 0,
+    "resends_store": 0,
+    "duplicate_effects": 0,
+    "confirmed_but_missing": 0,
+    "confirmed_lost": 0,
+    "applied_unconfirmed": 0,
+    "applied_once_confirmed": 50,
+    "applied_once_unconfirmed": 0,
+    "not_applied": 0,
+    "unknown": 0,
+    "unexpected_effect": 0,
+    "unavailability_s": null,
+    "recovery_s": null,
+    "convergence_ok": true,
+    "election_term_before": null,
+    "election_term_after": null
+  },
+  "classification": {
+    "counts": {
+      "APPLIED_ONCE_CONFIRMED": 50
+    },
+    "requests": [
+      {
+        "request_id": "c1-0001",
+        "class": "APPLIED_ONCE_CONFIRMED",
+        "effect_count": 1,
+        "confirmed": true,
+        "gave_up": false,
+        "attempts": 0,
+        "node_store_attempts": 1,
+        "store_status": "APPLIED"
+      },
+      {
+        "request_id": "c1-0002",
+        "class": "APPLIED_ONCE_CONFIRMED",
+        "effect_count": 1,
+        "confirmed": true,
+        "gave_up": false,
+        "attempts": 0,
+        "node_store_attempts": 1,
+        "store_status": "APPLIED"
+      },
+      {
+        "request_id": "c1-0003",
+        "class": "APPLIED_ONCE_CONFIRMED",
+        "effect_count": 1,
+        "confirmed": true,
+        "gave_up": false,
+        "attempts": 0,
+        "node_store_attempts": 1,
+        "store_status": "APPLIED"
+      },
+      {
+        "request_id": "c1-0004",
+        "class": "APPLIED_ONCE_CONFIRMED",
+        "effect_count": 1,
+        "confirmed": true,
+        "gave_up": false,
+        "attempts": 0,
+        "node_store_attempts": 1,
+        "store_status": "APPLIED"
+      },
+      {
+        "request_id": "c1-0005",
+        "class": "APPLIED_ONCE_CONFIRMED",
+        "effect_count": 1,
+        "confirmed": true,
+        "gave_up": false,
+        "attempts": 0,
+        "node_store_attempts": 1,
+        "store_status": "APPLIED"
+      },
+      {
+        "request_id": "c1-0006",
+        "class": "APPLIED_ONCE_CONFIRMED",
+        "effect_count": 1,
+        "confirmed": true,
+        "gave_up": false,
+        "attempts": 0,
+        "node_store_attempts": 1,
+        "store_status": "APPLIED"
+      },
+      {
+        "request_id": "c1-0007",
+        "class": "APPLIED_ONCE_CONFIRMED",
+        "effect_count": 1,
+        "confirmed": true,
+        "gave_up": false,
+        "attempts": 0,
+        "node_store_attempts": 1,
+        "store_status": "APPLIED"
+      },
+      {
+        "request_id": "c1-0008",
+        "class": "APPLIED_ONCE_CONFIRMED",
+        "effect_count": 1,
+        "confirmed": true,
+        "gave_up": false,
+        "attempts": 0,
+        "node_store_attempts": 1,
+        "store_status": "APPLIED"
+      },
+      {
+        "request_id": "c1-0009",
+        "class": "APPLIED_ONCE_CONFIRMED",
+        "effect_count": 1,
+        "confirmed": true,
+        "gave_up": false,
+        "attempts": 0,
+        "node_store_attempts": 1,
+        "store_status": "APPLIED"
+      },
+      {
+        "request_id": "c1-0010",
+        "class": "APPLIED_ONCE_CONFIRMED",
+        "effect_count": 1,
+        "confirmed": true,
+        "gave_up": false,
+        "attempts": 0,
+        "node_store_attempts": 1,
+        "store_status": "APPLIED"
+      },
+      {
+        "request_id": "c2-0001",
+        "class": "APPLIED_ONCE_CONFIRMED",
+        "effect_count": 1,
+        "confirmed": true,
+        "gave_up": false,
+        "attempts": 0,
+        "node_store_attempts": 1,
+        "store_status": "APPLIED"
+      },
+      {
+        "request_id": "c2-0002",
+        "class": "APPLIED_ONCE_CONFIRMED",
+        "effect_count": 1,
+        "confirmed": true,
+        "gave_up": false,
+        "attempts": 0,
+        "node_store_attempts": 1,
+        "store_status": "APPLIED"
+      },
+      {
+        "request_id": "c2-0003",
+        "class": "APPLIED_ONCE_CONFIRMED",
+        "effect_count": 1,
+        "confirmed": true,
+        "gave_up": false,
+        "attempts": 0,
+        "node_store_attempts": 1,
+        "store_status": "APPLIED"
+      },
+      {
+        "request_id": "c2-0004",
+        "class": "APPLIED_ONCE_CONFIRMED",
+        "effect_count": 1,
+        "confirmed": true,
+        "gave_up": false,
+        "attempts": 0,
+        "node_store_attempts": 1,
+        "store_status": "APPLIED"
+      },
+      {
+        "request_id": "c2-0005",
+        "class": "APPLIED_ONCE_CONFIRMED",
+        "effect_count": 1,
+        "confirmed": true,
+        "gave_up": false,
+        "attempts": 0,
+        "node_store_attempts": 1,
+        "store_status": "APPLIED"
+      },
+      {
+        "request_id": "c2-0006",
+        "class": "APPLIED_ONCE_CONFIRMED",
+        "effect_count": 1,
+        "confirmed": true,
+        "gave_up": false,
+        "attempts": 0,
+        "node_store_attempts": 1,
+        "store_status": "APPLIED"
+      },
+      {
+        "request_id": "c2-0007",
+        "class": "APPLIED_ONCE_CONFIRMED",
+        "effect_count": 1,
+        "confirmed": true,
+        "gave_up": false,
+        "attempts": 0,
+        "node_store_attempts": 1,
+        "store_status": "APPLIED"
+      },
+      {
+        "request_id": "c2-0008",
+        "class": "APPLIED_ONCE_CONFIRMED",
+        "effect_count": 1,
+        "confirmed": true,
+        "gave_up": false,
+        "attempts": 0,
+        "node_store_attempts": 1,
+        "store_status": "APPLIED"
+      },
+      {
+        "request_id": "c2-0009",
+        "class": "APPLIED_ONCE_CONFIRMED",
+        "effect_count": 1,
+        "confirmed": true,
+        "gave_up": false,
+        "attempts": 0,
+        "node_store_attempts": 1,
+        "store_status": "APPLIED"
+      },
+      {
+        "request_id": "c2-0010",
+        "class": "APPLIED_ONCE_CONFIRMED",
+        "effect_count": 1,
+        "confirmed": true,
+        "gave_up": false,
+        "attempts": 0,
+        "node_store_attempts": 1,
+        "store_status": "APPLIED"
+      },
+      {
+        "request_id": "c3-0001",
+        "class": "APPLIED_ONCE_CONFIRMED",
+        "effect_count": 1,
+        "confirmed": true,
+        "gave_up": false,
+        "attempts": 0,
+        "node_store_attempts": 1,
+        "store_status": "APPLIED"
+      },
+      {
+        "request_id": "c3-0002",
+        "class": "APPLIED_ONCE_CONFIRMED",
+        "effect_count": 1,
+        "confirmed": true,
+        "gave_up": false,
+        "attempts": 0,
+        "node_store_attempts": 1,
+        "store_status": "APPLIED"
+      },
+      {
+        "request_id": "c3-0003",
+        "class": "APPLIED_ONCE_CONFIRMED",
+        "effect_count": 1,
+        "confirmed": true,
+        "gave_up": false,
+        "attempts": 0,
+        "node_store_attempts": 1,
+        "store_status": "APPLIED"
+      },
+      {
+        "request_id": "c3-0004",
+        "class": "APPLIED_ONCE_CONFIRMED",
+        "effect_count": 1,
+        "confirmed": true,
+        "gave_up": false,
+        "attempts": 0,
+        "node_store_attempts": 1,
+        "store_status": "APPLIED"
+      },
+      {
+        "request_id": "c3-0005",
+        "class": "APPLIED_ONCE_CONFIRMED",
+        "effect_count": 1,
+        "confirmed": true,
+        "gave_up": false,
+        "attempts": 0,
+        "node_store_attempts": 1,
+        "store_status": "APPLIED"
+      },
+      {
+        "request_id": "c3-0006",
+        "class": "APPLIED_ONCE_CONFIRMED",
+        "effect_count": 1,
+        "confirmed": true,
+        "gave_up": false,
+        "attempts": 0,
+        "node_store_attempts": 1,
+        "store_status": "APPLIED"
+      },
+      {
+        "request_id": "c3-0007",
+        "class": "APPLIED_ONCE_CONFIRMED",
+        "effect_count": 1,
+        "confirmed": true,
+        "gave_up": false,
+        "attempts": 0,
+        "node_store_attempts": 1,
+        "store_status": "APPLIED"
+      },
+      {
+        "request_id": "c3-0008",
+        "class": "APPLIED_ONCE_CONFIRMED",
+        "effect_count": 1,
+        "confirmed": true,
+        "gave_up": false,
+        "attempts": 0,
+        "node_store_attempts": 1,
+        "store_status": "APPLIED"
+      },
+      {
+        "request_id": "c3-0009",
+        "class": "APPLIED_ONCE_CONFIRMED",
+        "effect_count": 1,
+        "confirmed": true,
+        "gave_up": false,
+        "attempts": 0,
+        "node_store_attempts": 1,
+        "store_status": "APPLIED"
+      },
+      {
+        "request_id": "c3-0010",
+        "class": "APPLIED_ONCE_CONFIRMED",
+        "effect_count": 1,
+        "confirmed": true,
+        "gave_up": false,
+        "attempts": 0,
+        "node_store_attempts": 1,
+        "store_status": "APPLIED"
+      },
+      {
+        "request_id": "c4-0001",
+        "class": "APPLIED_ONCE_CONFIRMED",
+        "effect_count": 1,
+        "confirmed": true,
+        "gave_up": false,
+        "attempts": 0,
+        "node_store_attempts": 1,
+        "store_status": "APPLIED"
+      },
+      {
+        "request_id": "c4-0002",
+        "class": "APPLIED_ONCE_CONFIRMED",
+        "effect_count": 1,
+        "confirmed": true,
+        "gave_up": false,
+        "attempts": 0,
+        "node_store_attempts": 1,
+        "store_status": "APPLIED"
+      },
+      {
+        "request_id": "c4-0003",
+        "class": "APPLIED_ONCE_CONFIRMED",
+        "effect_count": 1,
+        "confirmed": true,
+        "gave_up": false,
+        "attempts": 0,
+        "node_store_attempts": 1,
+        "store_status": "APPLIED"
+      },
+      {
+        "request_id": "c4-0004",
+        "class": "APPLIED_ONCE_CONFIRMED",
+        "effect_count": 1,
+        "confirmed": true,
+        "gave_up": false,
+        "attempts": 0,
+        "node_store_attempts": 1,
+        "store_status": "APPLIED"
+      },
+      {
+        "request_id": "c4-0005",
+        "class": "APPLIED_ONCE_CONFIRMED",
+        "effect_count": 1,
+        "confirmed": true,
+        "gave_up": false,
+        "attempts": 0,
+        "node_store_attempts": 1,
+        "store_status": "APPLIED"
+      },
+      {
+        "request_id": "c4-0006",
+        "class": "APPLIED_ONCE_CONFIRMED",
+        "effect_count": 1,
+        "confirmed": true,
+        "gave_up": false,
+        "attempts": 0,
+        "node_store_attempts": 1,
+        "store_status": "APPLIED"
+      },
+      {
+        "request_id": "c4-0007",
+        "class": "APPLIED_ONCE_CONFIRMED",
+        "effect_count": 1,
+        "confirmed": true,
+        "gave_up": false,
+        "attempts": 0,
+        "node_store_attempts": 1,
+        "store_status": "APPLIED"
+      },
+      {
+        "request_id": "c4-0008",
+        "class": "APPLIED_ONCE_CONFIRMED",
+        "effect_count": 1,
+        "confirmed": true,
+        "gave_up": false,
+        "attempts": 0,
+        "node_store_attempts": 1,
+        "store_status": "APPLIED"
+      },
+      {
+        "request_id": "c4-0009",
+        "class": "APPLIED_ONCE_CONFIRMED",
+        "effect_count": 1,
+        "confirmed": true,
+        "gave_up": false,
+        "attempts": 0,
+        "node_store_attempts": 1,
+        "store_status": "APPLIED"
+      },
+      {
+        "request_id": "c4-0010",
+        "class": "APPLIED_ONCE_CONFIRMED",
+        "effect_count": 1,
+        "confirmed": true,
+        "gave_up": false,
+        "attempts": 0,
+        "node_store_attempts": 1,
+        "store_status": "APPLIED"
+      },
+      {
+        "request_id": "c5-0001",
+        "class": "APPLIED_ONCE_CONFIRMED",
+        "effect_count": 1,
+        "confirmed": true,
+        "gave_up": false,
+        "attempts": 0,
+        "node_store_attempts": 1,
+        "store_status": "APPLIED"
+      },
+      {
+        "request_id": "c5-0002",
+        "class": "APPLIED_ONCE_CONFIRMED",
+        "effect_count": 1,
+        "confirmed": true,
+        "gave_up": false,
+        "attempts": 0,
+        "node_store_attempts": 1,
+        "store_status": "APPLIED"
+      },
+      {
+        "request_id": "c5-0003",
+        "class": "APPLIED_ONCE_CONFIRMED",
+        "effect_count": 1,
+        "confirmed": true,
+        "gave_up": false,
+        "attempts": 0,
+        "node_store_attempts": 1,
+        "store_status": "APPLIED"
+      },
+      {
+        "request_id": "c5-0004",
+        "class": "APPLIED_ONCE_CONFIRMED",
+        "effect_count": 1,
+        "confirmed": true,
+        "gave_up": false,
+        "attempts": 0,
+        "node_store_attempts": 1,
+        "store_status": "APPLIED"
+      },
+      {
+        "request_id": "c5-0005",
+        "class": "APPLIED_ONCE_CONFIRMED",
+        "effect_count": 1,
+        "confirmed": true,
+        "gave_up": false,
+        "attempts": 0,
+        "node_store_attempts": 1,
+        "store_status": "APPLIED"
+      },
+      {
+        "request_id": "c5-0006",
+        "class": "APPLIED_ONCE_CONFIRMED",
+        "effect_count": 1,
+        "confirmed": true,
+        "gave_up": false,
+        "attempts": 0,
+        "node_store_attempts": 1,
+        "store_status": "APPLIED"
+      },
+      {
+        "request_id": "c5-0007",
+        "class": "APPLIED_ONCE_CONFIRMED",
+        "effect_count": 1,
+        "confirmed": true,
+        "gave_up": false,
+        "attempts": 0,
+        "node_store_attempts": 1,
+        "store_status": "APPLIED"
+      },
+      {
+        "request_id": "c5-0008",
+        "class": "APPLIED_ONCE_CONFIRMED",
+        "effect_count": 1,
+        "confirmed": true,
+        "gave_up": false,
+        "attempts": 0,
+        "node_store_attempts": 1,
+        "store_status": "APPLIED"
+      },
+      {
+        "request_id": "c5-0009",
+        "class": "APPLIED_ONCE_CONFIRMED",
+        "effect_count": 1,
+        "confirmed": true,
+        "gave_up": false,
+        "attempts": 0,
+        "node_store_attempts": 1,
+        "store_status": "APPLIED"
+      },
+      {
+        "request_id": "c5-0010",
+        "class": "APPLIED_ONCE_CONFIRMED",
+        "effect_count": 1,
+        "confirmed": true,
+        "gave_up": false,
+        "attempts": 0,
+        "node_store_attempts": 1,
+        "store_status": "APPLIED"
+      }
+    ]
+  },
+  "store": {
+    "write_concern": "majority",
+    "journal": true,
+    "read_concern": "majority",
+    "uri": "mongodb://127.0.0.1:27017,127.0.0.1:27018,127.0.0.1:27019/?replicaSet=rs0"
+  },
+  "failure": {
+    "type": "none"
+  },
+  "client_returncodes": [
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
+  "failure_error": null,
+  "topic": "r-events-E0-baseline-majority-20261208-222202-s3002-r3-345e"
+}

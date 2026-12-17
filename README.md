@@ -2,6 +2,12 @@
 
 Sistema completo para **aprovisionar**, **desplegar**, **ejecutar experimentos** y **analizar** la tolerancia a fallos de un clúster de Apache Kafka de 3 nodos (modo KRaft), sobre instancias AWS EC2, con monitoreo vía Prometheus + Grafana accesible desde tu máquina local mediante túneles SSH.
 
+> **TP3 (BCC362):** a entrega atual estende este trabalho com um Cluster Store
+> MongoDB replicado (3 membros, N=3) e a família de falhas F2. O código, a
+> matriz E0–E9, o verificador, o monitoramento e a reprodução local estão em
+> [`tp3/README.md`](tp3/README.md); o relatório está em
+> [`RELATORIO_TP3.md`](RELATORIO_TP3.md).
+
 ---
 
 ## 📋 Tabla de Contenidos
@@ -94,10 +100,10 @@ privadas actuales se mantienen estables y son las que Kafka usa internamente.
 
 | VM | IP pública actual | IP privada actual |
 |---|---|---|
-| kafka-1 | `77.113.217.182` | `172.31.33.149` |
-| kafka-2 | `18.117.194.94` | `172.31.46.215` |
-| kafka-3 | `77.113.80.88` | `172.31.38.92` |
-| monitor | `18.218.241.188` | `172.31.43.232` |
+| kafka-1 | `3.134.96.232` | `172.31.33.149` |
+| kafka-2 | `18.227.78.98` | `172.31.46.215` |
+| kafka-3 | `3.134.115.107` | `172.31.38.92` |
+| monitor | `13.59.155.120` | `172.31.43.232` |
 
 Histórico de IPs públicas:
 
@@ -108,6 +114,7 @@ Histórico de IPs públicas:
 | Actual | `3.16.114.25` | `77.113.93.214` | `18.222.169.115` | `18.219.192.134` |
 | Segundo reinicio | `18.225.31.122` | `3.22.234.84` | `18.222.141.214` | `18.220.154.71` |
 | Tercer reinicio | `77.113.217.182` | `18.117.194.94` | `77.113.80.88` | `18.218.241.188` |
+| Cuarto reinicio | `3.134.96.232` | `18.227.78.98` | `3.134.115.107` | `13.59.155.120` |
 
 Después de cada cambio de IP pública hay que actualizar el inventario y
 reaplicar Ansible. Las IP privadas solo se cambian si AWS también las cambia.

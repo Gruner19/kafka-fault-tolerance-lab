@@ -1,0 +1,7 @@
+mongodb_version: "8.0"
+mongodb_replset: "rs0"
+mongodb_port: 27017
+mongodb_keyfile_path: /etc/mongodb-keyfile
+mongodb_cache_gb: 1
+mongodb_db_path: /var/lib/mongodb
+mongodb_log_path: /var/log/mongodb/mongod.log

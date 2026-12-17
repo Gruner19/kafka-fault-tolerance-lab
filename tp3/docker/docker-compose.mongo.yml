@@ -1,0 +1,102 @@
+# Cluster Store local: 3 mongod com dados, sem arbiter.
+#
+# Rede host para que os três membros se vejam por 127.0.0.1:27017/27018/27019,
+# exatamente como no plano. `enableTestCommands=1` habilita failpoints usados
+# apenas nos experimentos F2.2/F2.3/E9; em produção isso não seria usado.
+#
+# Uso:
+#   docker compose -f tp3/docker/docker-compose.mongo.yml up -d
+#   docker compose -f tp3/docker/docker-compose.mongo.yml down
+#
+# O estado fica em tp3/docker/data/ (ignorado pelo git).
+
+services:
+  mongo1:
+    image: mongo:8.0.38
+    container_name: tp3-mongo1
+    hostname: mongo1
+    network_mode: host
+    command:
+      - mongod
+      - --port
+      - "27017"
+      - --replSet
+      - rs0
+      - --bind_ip
+      - 127.0.0.1
+      - --wiredTigerCacheSizeGB
+      - "0.25"
+      - --oplogSize
+      - "128"
+      - --setParameter
+      - enableTestCommands=1
+      - --quiet
+    volumes:
+      - ./data/mongo1:/data/db
+    healthcheck:
+      test: ["CMD-SHELL", "mongosh --port 27017 --quiet --eval 'db.adminCommand({ping:1}).ok' | grep 1"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 10s
+    stop_grace_period: 5s
+
+  mongo2:
+    image: mongo:8.0.38
+    container_name: tp3-mongo2
+    hostname: mongo2
+    network_mode: host
+    command:
+      - mongod
+      - --port
+      - "27018"
+      - --replSet
+      - rs0
+      - --bind_ip
+      - 127.0.0.1
+      - --wiredTigerCacheSizeGB
+      - "0.25"
+      - --oplogSize
+      - "128"
+      - --setParameter
+      - enableTestCommands=1
+      - --quiet
+    volumes:
+      - ./data/mongo2:/data/db
+    healthcheck:
+      test: ["CMD-SHELL", "mongosh --port 27018 --quiet --eval 'db.adminCommand({ping:1}).ok' | grep 1"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 10s
+    stop_grace_period: 5s
+
+  mongo3:
+    image: mongo:8.0.38
+    container_name: tp3-mongo3
+    hostname: mongo3
+    network_mode: host
+    command:
+      - mongod
+      - --port
+      - "27019"
+      - --replSet
+      - rs0
+      - --bind_ip
+      - 127.0.0.1
+      - --wiredTigerCacheSizeGB
+      - "0.25"
+      - --oplogSize
+      - "128"
+      - --setParameter
+      - enableTestCommands=1
+      - --quiet
+    volumes:
+      - ./data/mongo3:/data/db
+    healthcheck:
+      test: ["CMD-SHELL", "mongosh --port 27019 --quiet --eval 'db.adminCommand({ping:1}).ok' | grep 1"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 10s
+    stop_grace_period: 5s

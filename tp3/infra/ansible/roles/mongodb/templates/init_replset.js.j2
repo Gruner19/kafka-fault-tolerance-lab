@@ -1,0 +1,19 @@
+try {
+  rs.status();
+  print("replica set ja iniciado");
+} catch (e) {
+  rs.initiate({
+    _id: "{{ mongodb_replset }}",
+    members: [
+      {% for host in groups['mongodb'] %}
+      { _id: {{ loop.index0 }}, host: "{{ hostvars[host].private_ip }}:{{ mongodb_port }}", priority: 1 }{% if not loop.last %},{% endif %}
+      {% endfor %}
+    ],
+    settings: {
+      electionTimeoutMillis: 5000,
+      heartbeatIntervalMillis: 1000,
+      writeConcernMajorityJournalDefault: true
+    }
+  });
+  print("replica set iniciado");
+}

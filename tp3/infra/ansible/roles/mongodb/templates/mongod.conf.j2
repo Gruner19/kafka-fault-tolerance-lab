@@ -1,0 +1,23 @@
+storage:
+  dbPath: {{ mongodb_db_path }}
+  wiredTiger:
+    engineConfig:
+      cacheSizeGB: {{ mongodb_cache_gb }}
+
+systemLog:
+  destination: file
+  logAppend: true
+  path: {{ mongodb_log_path }}
+
+net:
+  port: {{ mongodb_port }}
+  bindIp: 127.0.0.1,{{ private_ip }}
+
+replication:
+  replSetName: {{ mongodb_replset }}
+
+security:
+  keyFile: {{ mongodb_keyfile_path }}
+
+processManagement:
+  timeZoneInfo: /usr/share/zoneinfo

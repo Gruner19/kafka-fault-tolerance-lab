@@ -1,0 +1,17 @@
+# Cenário curto para desenvolvimento local.
+name: dev-smoke
+num_nodes: 5
+num_clients: 5
+requests_per_client: [2, 2]
+think_time: [0.0, 0.01]
+seed: 100
+sync_enabled: true
+repetitions: 1
+capacity: 1
+replication_factor: 1
+min_insync_replicas: 1
+store_write_concern: majority
+store_journal: true
+store_read_concern: majority
+failure:
+  type: none

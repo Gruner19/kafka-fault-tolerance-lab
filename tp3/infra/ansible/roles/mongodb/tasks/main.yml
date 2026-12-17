@@ -1,0 +1,97 @@
+---
+- name: Instalar dependências do repositório
+  ansible.builtin.apt:
+    name:
+      - ca-certificates
+      - curl
+      - gnupg
+      - lsb-release
+      - python3
+    state: present
+    update_cache: true
+
+- name: Adicionar chave GPG do MongoDB
+  ansible.builtin.get_url:
+    url: "https://www.mongodb.org/static/pgp/server-{{ mongodb_version }}.asc"
+    dest: "/usr/share/keyrings/mongodb-server-{{ mongodb_version }}.asc"
+    mode: "0644"
+
+- name: Adicionar repositório apt do MongoDB
+  ansible.builtin.apt_repository:
+    repo: >-
+      deb [ signed-by=/usr/share/keyrings/mongodb-server-{{ mongodb_version }}.asc ]
+      https://repo.mongodb.org/apt/ubuntu {{ ansible_distribution_release }}/mongodb-org/{{ mongodb_version }} multiverse
+    filename: "mongodb-org-{{ mongodb_version }}"
+    state: present
+    update_cache: true
+
+- name: Instalar MongoDB e mongosh
+  ansible.builtin.apt:
+    name:
+      - mongodb-org
+      - mongodb-mongosh
+    state: present
+
+- name: Criar keyfile interno do replica set
+  ansible.builtin.copy:
+    content: "{{ mongodb_keyfile }}\n"
+    dest: "{{ mongodb_keyfile_path }}"
+    owner: mongodb
+    group: mongodb
+    mode: "0400"
+  no_log: true
+  notify: restart mongod
+
+- name: Configurar mongod
+  ansible.builtin.template:
+    src: mongod.conf.j2
+    dest: /etc/mongod.conf
+    owner: root
+    group: root
+    mode: "0644"
+  notify: restart mongod
+
+- name: Desabilitar restart automático (laboratório de falhas)
+  ansible.builtin.copy:
+    dest: /etc/systemd/system/mongod.service.d/override.conf
+    content: |
+      [Service]
+      Restart=no
+    owner: root
+    group: root
+    mode: "0644"
+  notify:
+    - daemon reload
+    - restart mongod
+
+- name: Garantir diretórios de dados e log
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: directory
+    owner: mongodb
+    group: mongodb
+    mode: "0755"
+  loop:
+    - "{{ mongodb_db_path }}"
+    - "{{ mongodb_log_path | dirname }}"
+
+- name: Habilitar e iniciar mongod
+  ansible.builtin.systemd:
+    name: mongod
+    enabled: true
+    state: started
+    daemon_reload: true
+
+- name: Aguardar a porta do mongod
+  ansible.builtin.wait_for:
+    host: "{{ private_ip }}"
+    port: "{{ mongodb_port }}"
+    timeout: 60
+
+- name: Gerar script de inicialização do replica set
+  ansible.builtin.template:
+    src: init_replset.js.j2
+    dest: /tmp/init_replset.js
+    owner: root
+    group: root
+    mode: "0644"

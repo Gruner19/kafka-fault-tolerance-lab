@@ -1,0 +1,27 @@
+# E7 — perda de quórum: dois secundários parados; não pode haver COMMITTED novo.
+name: E7-quorum-loss
+num_nodes: 5
+num_clients: 5
+requests_per_client: [10, 10]
+think_time: [0.6, 1.1]
+seed: 3700
+sync_enabled: true
+repetitions: 3
+capacity: 1
+replication_factor: 1
+min_insync_replicas: 1
+store_write_concern: majority
+store_journal: true
+store_read_concern: majority
+store_wtimeout_ms: 3000
+store_retry_deadline_s: 20
+client_max_attempts: 8
+client_response_timeout_s: 60
+client_backoff_min_s: 0.2
+client_backoff_max_s: 3.0
+allow_incomplete: true
+failure:
+  type: quorum_loss
+  moment: no-majority
+  after_requests: 5
+  duration_s: 6

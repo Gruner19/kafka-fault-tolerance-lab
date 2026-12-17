@@ -1,0 +1,23 @@
+# E9 — janela adversária: stopReplProducer + w:1 + kill do primário.
+name: E9-w1-forced-rollback
+num_nodes: 5
+num_clients: 5
+requests_per_client: [10, 10]
+think_time: [0.6, 1.1]
+seed: 3900
+sync_enabled: true
+repetitions: 3
+capacity: 1
+replication_factor: 1
+min_insync_replicas: 1
+store_write_concern: "1"
+store_journal: false
+store_read_concern: local
+allow_confirmed_loss: true
+expect_confirmed_loss: true
+allow_incomplete: true
+failure:
+  type: w1_forced_rollback
+  moment: adversarial-window
+  after_requests: 5
+  duration_s: 4

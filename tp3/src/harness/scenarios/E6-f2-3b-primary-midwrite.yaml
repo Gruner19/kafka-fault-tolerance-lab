@@ -1,0 +1,22 @@
+# E6 — F2.3b: pausa e mata o primário no meio da escrita.
+name: E6-f2-3b-primary-midwrite
+num_nodes: 5
+num_clients: 5
+requests_per_client: [10, 10]
+think_time: [0.6, 1.1]
+seed: 3600
+sync_enabled: true
+repetitions: 3
+capacity: 1
+replication_factor: 1
+min_insync_replicas: 1
+store_write_concern: majority
+store_journal: true
+store_read_concern: majority
+store_wtimeout_ms: 3000
+store_retry_deadline_s: 20
+failure:
+  type: pause_primary_kill
+  moment: midwrite
+  after_requests: 5
+  duration_s: 3

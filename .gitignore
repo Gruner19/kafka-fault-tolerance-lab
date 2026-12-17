@@ -14,6 +14,15 @@ terraform/.terraform.lock.hcl
 terraform/*.tfstate*
 terraform/*.tfvars
 
+# TP3: dados locais, monitoramento e inventário gerado
+tp3/docker/data/
+tp3/monitoring/data/
+tp3/infra/terraform/.terraform/
+tp3/infra/terraform/.terraform.lock.hcl
+tp3/infra/terraform/*.tfstate*
+tp3/infra/terraform/*.tfvars
+tp3/infra/ansible/inventories/hosts.yml
+
 # Inventario generado por render_inventory.sh
 ansible/inventories/hosts.yml
 

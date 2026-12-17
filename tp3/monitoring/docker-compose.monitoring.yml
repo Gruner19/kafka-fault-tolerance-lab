@@ -1,0 +1,81 @@
+# Monitoramento local do TP3: Prometheus + Grafana + 3 exporters MongoDB
+# (um por membro do replica set) + exporter da aplicação (R).
+#
+# Uso:
+#   tp3/scripts/monitor_up.sh
+#   tp3/scripts/monitor_down.sh
+#
+# Grafana: http://localhost:3000 (admin/admin)
+# Prometheus: http://localhost:9090
+#
+# A rede é host para que exporters e Prometheus enxerguem os mongod em
+# 127.0.0.1:27017/27018/27019, como no compose do Cluster Store.
+
+services:
+  prometheus:
+    image: prom/prometheus:v3.1.0
+    container_name: tp3-prometheus
+    network_mode: host
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - tp3-prometheus-data:/prometheus
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+      - --web.listen-address=:9090
+    restart: unless-stopped
+
+  grafana:
+    image: grafana/grafana:11.4.0
+    container_name: tp3-grafana
+    network_mode: host
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: admin
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /var/lib/grafana/dashboards/tp3-store.json
+    volumes:
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - tp3-grafana-data:/var/lib/grafana
+    restart: unless-stopped
+
+  mongodb-exporter-1:
+    image: percona/mongodb_exporter:0.43.0
+    container_name: tp3-mongo-exporter-1
+    network_mode: host
+    command:
+      - --mongodb.uri=mongodb://127.0.0.1:27017/?directConnection=true
+      - --mongodb.direct-connect
+      - --collect-all
+      - --web.listen-address=:9216
+      - --log.level=error
+    restart: unless-stopped
+
+  mongodb-exporter-2:
+    image: percona/mongodb_exporter:0.43.0
+    container_name: tp3-mongo-exporter-2
+    network_mode: host
+    command:
+      - --mongodb.uri=mongodb://127.0.0.1:27018/?directConnection=true
+      - --mongodb.direct-connect
+      - --collect-all
+      - --web.listen-address=:9217
+      - --log.level=error
+    restart: unless-stopped
+
+  mongodb-exporter-3:
+    image: percona/mongodb_exporter:0.43.0
+    container_name: tp3-mongo-exporter-3
+    network_mode: host
+    command:
+      - --mongodb.uri=mongodb://127.0.0.1:27019/?directConnection=true
+      - --mongodb.direct-connect
+      - --collect-all
+      - --web.listen-address=:9218
+      - --log.level=error
+    restart: unless-stopped
+
+volumes:
+  tp3-prometheus-data:
+  tp3-grafana-data:

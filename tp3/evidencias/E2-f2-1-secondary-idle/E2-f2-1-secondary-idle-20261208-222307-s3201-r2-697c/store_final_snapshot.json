@@ -1,0 +1,453 @@
+{
+  "captured_at": "2026-12-09T01:23:28.443Z",
+  "members": [
+    {
+      "host": "127.0.0.1:27017",
+      "captured_at": "2026-12-09T01:23:28.409Z",
+      "hello": {
+        "isWritablePrimary": false,
+        "secondary": true,
+        "setName": "rs0",
+        "primary": "127.0.0.1:27019",
+        "electionId": null,
+        "maxElectionId": null,
+        "setVersion": 1,
+        "maxSetVersion": null
+      },
+      "rs_status": {
+        "set": "rs0",
+        "term": 26,
+        "myState": 2,
+        "members": [
+          {
+            "name": "127.0.0.1:27017",
+            "state": 2,
+            "stateStr": "SECONDARY",
+            "health": 1.0,
+            "self": true
+          },
+          {
+            "name": "127.0.0.1:27018",
+            "state": 2,
+            "stateStr": "SECONDARY",
+            "health": 1.0,
+            "self": false
+          },
+          {
+            "name": "127.0.0.1:27019",
+            "state": 1,
+            "stateStr": "PRIMARY",
+            "health": 1.0,
+            "self": false
+          }
+        ]
+      },
+      "resource": {
+        "counter": 50,
+        "version": 50,
+        "history_count": 50,
+        "request_ids": [
+          "c3-0001",
+          "c5-0001",
+          "c2-0001",
+          "c4-0001",
+          "c1-0001",
+          "c4-0002",
+          "c1-0002",
+          "c5-0002",
+          "c3-0002",
+          "c2-0002",
+          "c4-0003",
+          "c1-0003",
+          "c5-0003",
+          "c3-0003",
+          "c2-0003",
+          "c4-0004",
+          "c1-0004",
+          "c5-0004",
+          "c3-0004",
+          "c2-0004",
+          "c4-0005",
+          "c3-0005",
+          "c1-0005",
+          "c5-0005",
+          "c2-0005",
+          "c4-0006",
+          "c5-0006",
+          "c3-0006",
+          "c1-0006",
+          "c2-0006",
+          "c4-0007",
+          "c5-0007",
+          "c1-0007",
+          "c3-0007",
+          "c2-0007",
+          "c4-0008",
+          "c1-0008",
+          "c3-0008",
+          "c5-0008",
+          "c2-0008",
+          "c1-0009",
+          "c4-0009",
+          "c5-0009",
+          "c3-0009",
+          "c1-0010",
+          "c2-0009",
+          "c4-0010",
+          "c5-0010",
+          "c3-0010",
+          "c2-0010"
+        ],
+        "updated_at": "2026-12-09T01:23:18.533Z"
+      },
+      "oplog_tail": {
+        "ts": "Timestamp(1796779398, 2)",
+        "op": "u",
+        "ns": "tp3.resource",
+        "o": {
+          "$v": 2,
+          "diff": {
+            "u": {
+              "counter": 50,
+              "updated_at": "2026-12-09T01:23:18.533Z",
+              "version": 50
+            },
+            "shistory": {
+              "a": true,
+              "u49": {
+                "request_id": "c2-0010",
+                "client_id": "c2",
+                "sequence": 10,
+                "sync_node": "sync-2",
+                "sync_offset": 98,
+                "attempt": 1,
+                "applied_at": "2026-12-09T01:23:18.533Z"
+              }
+            }
+          }
+        }
+      },
+      "error": null
+    },
+    {
+      "host": "127.0.0.1:27018",
+      "captured_at": "2026-12-09T01:23:28.420Z",
+      "hello": {
+        "isWritablePrimary": false,
+        "secondary": true,
+        "setName": "rs0",
+        "primary": "127.0.0.1:27019",
+        "electionId": null,
+        "maxElectionId": null,
+        "setVersion": 1,
+        "maxSetVersion": null
+      },
+      "rs_status": {
+        "set": "rs0",
+        "term": 26,
+        "myState": 2,
+        "members": [
+          {
+            "name": "127.0.0.1:27017",
+            "state": 2,
+            "stateStr": "SECONDARY",
+            "health": 1.0,
+            "self": false
+          },
+          {
+            "name": "127.0.0.1:27018",
+            "state": 2,
+            "stateStr": "SECONDARY",
+            "health": 1.0,
+            "self": true
+          },
+          {
+            "name": "127.0.0.1:27019",
+            "state": 1,
+            "stateStr": "PRIMARY",
+            "health": 1.0,
+            "self": false
+          }
+        ]
+      },
+      "resource": {
+        "counter": 50,
+        "version": 50,
+        "history_count": 50,
+        "request_ids": [
+          "c3-0001",
+          "c5-0001",
+          "c2-0001",
+          "c4-0001",
+          "c1-0001",
+          "c4-0002",
+          "c1-0002",
+          "c5-0002",
+          "c3-0002",
+          "c2-0002",
+          "c4-0003",
+          "c1-0003",
+          "c5-0003",
+          "c3-0003",
+          "c2-0003",
+          "c4-0004",
+          "c1-0004",
+          "c5-0004",
+          "c3-0004",
+          "c2-0004",
+          "c4-0005",
+          "c3-0005",
+          "c1-0005",
+          "c5-0005",
+          "c2-0005",
+          "c4-0006",
+          "c5-0006",
+          "c3-0006",
+          "c1-0006",
+          "c2-0006",
+          "c4-0007",
+          "c5-0007",
+          "c1-0007",
+          "c3-0007",
+          "c2-0007",
+          "c4-0008",
+          "c1-0008",
+          "c3-0008",
+          "c5-0008",
+          "c2-0008",
+          "c1-0009",
+          "c4-0009",
+          "c5-0009",
+          "c3-0009",
+          "c1-0010",
+          "c2-0009",
+          "c4-0010",
+          "c5-0010",
+          "c3-0010",
+          "c2-0010"
+        ],
+        "updated_at": "2026-12-09T01:23:18.533Z"
+      },
+      "oplog_tail": {
+        "ts": "Timestamp(1796779398, 2)",
+        "op": "u",
+        "ns": "tp3.resource",
+        "o": {
+          "$v": 2,
+          "diff": {
+            "u": {
+              "counter": 50,
+              "updated_at": "2026-12-09T01:23:18.533Z",
+              "version": 50
+            },
+            "shistory": {
+              "a": true,
+              "u49": {
+                "request_id": "c2-0010",
+                "client_id": "c2",
+                "sequence": 10,
+                "sync_node": "sync-2",
+                "sync_offset": 98,
+                "attempt": 1,
+                "applied_at": "2026-12-09T01:23:18.533Z"
+              }
+            }
+          }
+        }
+      },
+      "error": null
+    },
+    {
+      "host": "127.0.0.1:27019",
+      "captured_at": "2026-12-09T01:23:28.433Z",
+      "hello": {
+        "isWritablePrimary": true,
+        "secondary": false,
+        "setName": "rs0",
+        "primary": "127.0.0.1:27019",
+        "electionId": "7fffffff000000000000001a",
+        "maxElectionId": null,
+        "setVersion": 1,
+        "maxSetVersion": null
+      },
+      "rs_status": {
+        "set": "rs0",
+        "term": 26,
+        "myState": 1,
+        "members": [
+          {
+            "name": "127.0.0.1:27017",
+            "state": 2,
+            "stateStr": "SECONDARY",
+            "health": 1.0,
+            "self": false
+          },
+          {
+            "name": "127.0.0.1:27018",
+            "state": 2,
+            "stateStr": "SECONDARY",
+            "health": 1.0,
+            "self": false
+          },
+          {
+            "name": "127.0.0.1:27019",
+            "state": 1,
+            "stateStr": "PRIMARY",
+            "health": 1.0,
+            "self": true
+          }
+        ]
+      },
+      "resource": {
+        "counter": 50,
+        "version": 50,
+        "history_count": 50,
+        "request_ids": [
+          "c3-0001",
+          "c5-0001",
+          "c2-0001",
+          "c4-0001",
+          "c1-0001",
+          "c4-0002",
+          "c1-0002",
+          "c5-0002",
+          "c3-0002",
+          "c2-0002",
+          "c4-0003",
+          "c1-0003",
+          "c5-0003",
+          "c3-0003",
+          "c2-0003",
+          "c4-0004",
+          "c1-0004",
+          "c5-0004",
+          "c3-0004",
+          "c2-0004",
+          "c4-0005",
+          "c3-0005",
+          "c1-0005",
+          "c5-0005",
+          "c2-0005",
+          "c4-0006",
+          "c5-0006",
+          "c3-0006",
+          "c1-0006",
+          "c2-0006",
+          "c4-0007",
+          "c5-0007",
+          "c1-0007",
+          "c3-0007",
+          "c2-0007",
+          "c4-0008",
+          "c1-0008",
+          "c3-0008",
+          "c5-0008",
+          "c2-0008",
+          "c1-0009",
+          "c4-0009",
+          "c5-0009",
+          "c3-0009",
+          "c1-0010",
+          "c2-0009",
+          "c4-0010",
+          "c5-0010",
+          "c3-0010",
+          "c2-0010"
+        ],
+        "updated_at": "2026-12-09T01:23:18.533Z"
+      },
+      "oplog_tail": {
+        "ts": "Timestamp(1796779398, 2)",
+        "op": "u",
+        "ns": "tp3.resource",
+        "o": {
+          "$v": 2,
+          "diff": {
+            "u": {
+              "counter": 50,
+              "updated_at": "2026-12-09T01:23:18.533Z",
+              "version": 50
+            },
+            "shistory": {
+              "a": true,
+              "u49": {
+                "request_id": "c2-0010",
+                "client_id": "c2",
+                "sequence": 10,
+                "sync_node": "sync-2",
+                "sync_offset": 98,
+                "attempt": 1,
+                "applied_at": "2026-12-09T01:23:18.533Z"
+              }
+            }
+          }
+        }
+      },
+      "error": null
+    }
+  ],
+  "primaries": [
+    "127.0.0.1:27019"
+  ],
+  "states": [
+    {
+      "host": "127.0.0.1:27017",
+      "myState": 2,
+      "stateStr": "SECONDARY",
+      "counter": 50,
+      "version": 50,
+      "history_count": 50,
+      "error": null
+    },
+    {
+      "host": "127.0.0.1:27018",
+      "myState": 2,
+      "stateStr": "SECONDARY",
+      "counter": 50,
+      "version": 50,
+      "history_count": 50,
+      "error": null
+    },
+    {
+      "host": "127.0.0.1:27019",
+      "myState": 1,
+      "stateStr": "PRIMARY",
+      "counter": 50,
+      "version": 50,
+      "history_count": 50,
+      "error": null
+    }
+  ],
+  "primary_info": {
+    "primary": "127.0.0.1:27019",
+    "is_writable_primary": true,
+    "set_name": "rs0",
+    "election_id": "7fffffff000000000000001a",
+    "max_election_id": null,
+    "term": 26,
+    "error": null,
+    "members": [
+      {
+        "name": "127.0.0.1:27017",
+        "state": 2,
+        "state_str": "SECONDARY",
+        "health": 1.0,
+        "self": false
+      },
+      {
+        "name": "127.0.0.1:27018",
+        "state": 2,
+        "state_str": "SECONDARY",
+        "health": 1.0,
+        "self": false
+      },
+      {
+        "name": "127.0.0.1:27019",
+        "state": 1,
+        "state_str": "PRIMARY",
+        "health": 1.0,
+        "self": true
+      }
+    ]
+  }
+}

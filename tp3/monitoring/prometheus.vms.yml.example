@@ -1,0 +1,24 @@
+# Exemplo de Prometheus para as 3 VMs do TP3 (opção A).
+# Substitua IP1/IP2/IP3 pelas IPs privadas retornadas pelo Terraform.
+# O exporter da aplicação roda na VM do harness e aponta para a URI do Store.
+global:
+  scrape_interval: 5s
+  evaluation_interval: 5s
+
+scrape_configs:
+  - job_name: mongodb-vm-1
+    static_configs:
+      - targets: ["IP1:9216"]
+        labels: { member: "IP1:27017" }
+  - job_name: mongodb-vm-2
+    static_configs:
+      - targets: ["IP2:9216"]
+        labels: { member: "IP2:27017" }
+  - job_name: mongodb-vm-3
+    static_configs:
+      - targets: ["IP3:9216"]
+        labels: { member: "IP3:27017" }
+  - job_name: tp3-store
+    static_configs:
+      - targets: ["IP_HARNESS:9219"]
+        labels: { layer: "application" }

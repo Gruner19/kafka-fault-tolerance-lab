@@ -1,0 +1,27 @@
+# E4 — F2.2: escrita bloqueada no primário e kill; resultado desconhecido.
+name: E4-f2-2-primary-inflight
+num_nodes: 5
+num_clients: 5
+requests_per_client: [10, 10]
+think_time: [0.6, 1.1]
+seed: 3400
+sync_enabled: true
+repetitions: 3
+capacity: 1
+replication_factor: 1
+min_insync_replicas: 1
+store_write_concern: majority
+store_journal: true
+store_read_concern: majority
+store_wtimeout_ms: 3000
+store_retry_deadline_s: 20
+# O cliente desiste antes do nó concluir o retry interno e reenvia o MESMO rid.
+# Isso torna observável o caminho de deduplicação (cache do nó + filtro de R).
+client_response_timeout_s: 2.0
+client_backoff_min_s: 0.3
+client_backoff_max_s: 1.0
+failure:
+  type: kill_primary_inflight
+  moment: inflight
+  after_requests: 5
+  duration_s: 3

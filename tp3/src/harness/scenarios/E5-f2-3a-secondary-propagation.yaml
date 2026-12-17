@@ -1,0 +1,20 @@
+# E5 — F2.3a: pausa um secundário durante a propagação; maioria continua.
+name: E5-f2-3a-secondary-propagation
+num_nodes: 5
+num_clients: 5
+requests_per_client: [10, 10]
+think_time: [0.6, 1.1]
+seed: 3500
+sync_enabled: true
+repetitions: 3
+capacity: 1
+replication_factor: 1
+min_insync_replicas: 1
+store_write_concern: majority
+store_journal: true
+store_read_concern: majority
+failure:
+  type: pause_secondary
+  moment: propagation
+  after_requests: 5
+  duration_s: 4

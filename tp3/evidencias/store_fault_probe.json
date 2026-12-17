@@ -1,0 +1,41 @@
+{
+  "uri": "mongodb://127.0.0.1:27017,127.0.0.1:27018,127.0.0.1:27019/?replicaSet=rs0",
+  "db": "tp3_probe",
+  "sequential": {
+    "statuses": [
+      "APPLIED",
+      "DUPLICATE"
+    ],
+    "duplicate_flags": [
+      false,
+      true
+    ],
+    "counter": 1,
+    "history_count": 1,
+    "ok": true
+  },
+  "concurrent": {
+    "workers": 8,
+    "applied": 1,
+    "duplicates": 7,
+    "other": [],
+    "errors": [],
+    "counter": 1,
+    "history_count": 1,
+    "ok": true
+  },
+  "unknown_then_retry": {
+    "primary": "127.0.0.1:27017",
+    "first_status": "UNKNOWN",
+    "first_error": "NotPrimaryError: Failing command via 'failCommand' failpoint, full error: {'ok': 0.0, 'errmsg': \"Failing command via 'failCommand' failpoint\", 'code': 91, 'codeName': 'ShutdownInProgress', '$clusterTime': {'clusterTime': Timestamp(1797468176, 10), 'signature': {'hash': b'\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00', 'keyId': 0}}, 'operationTime': Timestamp(1797468176, 10)}",
+    "state_after_unknown": {
+      "counter": 0,
+      "history_count": 0
+    },
+    "retry_status": "APPLIED",
+    "counter": 1,
+    "history_count": 1,
+    "ok": true
+  },
+  "ok": true
+}

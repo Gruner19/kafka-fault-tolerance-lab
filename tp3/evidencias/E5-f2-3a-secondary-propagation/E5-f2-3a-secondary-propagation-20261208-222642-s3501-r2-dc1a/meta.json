@@ -1,0 +1,761 @@
+{
+  "name": "E5-f2-3a-secondary-propagation",
+  "run_id": "E5-f2-3a-secondary-propagation-20261208-222642-s3501-r2-dc1a",
+  "repetition": 2,
+  "seed": 3501,
+  "num_nodes": 5,
+  "num_clients": 5,
+  "sync_enabled": true,
+  "capacity": 1,
+  "requests_total": 50,
+  "clients": [
+    {
+      "client_id": "c1",
+      "requests": 10,
+      "think_time": [
+        0.6,
+        1.1
+      ],
+      "node_index": 1
+    },
+    {
+      "client_id": "c2",
+      "requests": 10,
+      "think_time": [
+        0.6,
+        1.1
+      ],
+      "node_index": 2
+    },
+    {
+      "client_id": "c3",
+      "requests": 10,
+      "think_time": [
+        0.6,
+        1.1
+      ],
+      "node_index": 3
+    },
+    {
+      "client_id": "c4",
+      "requests": 10,
+      "think_time": [
+        0.6,
+        1.1
+      ],
+      "node_index": 4
+    },
+    {
+      "client_id": "c5",
+      "requests": 10,
+      "think_time": [
+        0.6,
+        1.1
+      ],
+      "node_index": 5
+    }
+  ],
+  "think_time": [
+    0.6,
+    1.1
+  ],
+  "bootstrap": "localhost:9092",
+  "replication_factor": 1,
+  "min_insync_replicas": 1,
+  "retention_ms": 86400000,
+  "store": {
+    "uri": "mongodb://127.0.0.1:27017,127.0.0.1:27018,127.0.0.1:27019/?replicaSet=rs0",
+    "db": "tp3",
+    "collection": "resource",
+    "write_concern": "majority",
+    "journal": true,
+    "read_concern": "majority",
+    "wtimeout_ms": 5000,
+    "retry_deadline_s": 30.0
+  },
+  "failure": {
+    "type": "pause_secondary",
+    "moment": "propagation",
+    "after_requests": 5,
+    "duration_s": 4
+  },
+  "allow_incomplete": false,
+  "allow_confirmed_loss": false,
+  "expect_confirmed_loss": false,
+  "seeds": {
+    "base": 3501,
+    "clients": {
+      "c1": 180156168278947929,
+      "c2": 5050273401955679218,
+      "c3": 6475933566294137548,
+      "c4": 8996250233720021650,
+      "c5": 4035189492231871556
+    },
+    "nodes": {
+      "sync-1": 2016282798000210448,
+      "sync-2": 14137110350954766531,
+      "sync-3": 1829488244943446450,
+      "sync-4": 15308347075439806820,
+      "sync-5": 10192674509396773200
+    }
+  },
+  "versions": {
+    "python": "3.14.4",
+    "platform": "Linux-7.0.0-44-generic-x86_64-desconocido-with-glibc2.43",
+    "confluent_kafka": "2.15.1",
+    "librdkafka": "('2.15.1', 34537983)",
+    "pymongo": "4.20.2"
+  },
+  "git_commit": "0f419ff0a777c662c98e320a265ec87662c7a279",
+  "hostname": "gruner-sanchez-HP-Laptop-14-ck0xxx",
+  "started_utc": "2026-12-09T01:26:42.913Z",
+  "topic": {
+    "name": "r-events-E5-f2-3a-secondary-propagation-20261208-222642-s3501-r2-dc1a",
+    "partitions": 1,
+    "replication_factor": 1,
+    "created": true,
+    "configs": {
+      "compression.type": "producer",
+      "leader.replication.throttled.replicas": "",
+      "remote.storage.enable": "false",
+      "message.downconversion.enable": "true",
+      "min.insync.replicas": "1",
+      "segment.jitter.ms": "0",
+      "local.retention.ms": "-2",
+      "cleanup.policy": "delete",
+      "flush.ms": "9223372036854775807",
+      "follower.replication.throttled.replicas": "",
+      "segment.bytes": "1073741824",
+      "retention.ms": "86400000",
+      "flush.messages": "9223372036854775807",
+      "message.format.version": "3.0-IV1",
+      "max.compaction.lag.ms": "9223372036854775807",
+      "file.delete.delay.ms": "60000",
+      "max.message.bytes": "1048588",
+      "min.compaction.lag.ms": "0",
+      "message.timestamp.type": "CreateTime",
+      "local.retention.bytes": "-2",
+      "preallocate": "false",
+      "min.cleanable.dirty.ratio": "0.5",
+      "index.interval.bytes": "4096",
+      "unclean.leader.election.enable": "false",
+      "retention.bytes": "-1",
+      "delete.retention.ms": "86400000",
+      "message.timestamp.after.max.ms": "9223372036854775807",
+      "message.timestamp.before.max.ms": "9223372036854775807",
+      "segment.ms": "604800000",
+      "message.timestamp.difference.max.ms": "9223372036854775807",
+      "segment.index.bytes": "10485760"
+    },
+    "partition_detail": [
+      {
+        "id": 0,
+        "leader": 1,
+        "replicas": [
+          1
+        ],
+        "isr": [
+          1
+        ]
+      }
+    ]
+  },
+  "failpoint_cleanup": [
+    {
+      "host": "127.0.0.1:27017",
+      "name": "failCommand",
+      "ok": true
+    },
+    {
+      "host": "127.0.0.1:27017",
+      "name": "stopReplProducer",
+      "ok": true
+    },
+    {
+      "host": "127.0.0.1:27018",
+      "name": "failCommand",
+      "ok": true
+    },
+    {
+      "host": "127.0.0.1:27018",
+      "name": "stopReplProducer",
+      "ok": true
+    },
+    {
+      "host": "127.0.0.1:27019",
+      "name": "failCommand",
+      "ok": true
+    },
+    {
+      "host": "127.0.0.1:27019",
+      "name": "stopReplProducer",
+      "ok": true
+    }
+  ],
+  "replica_set_initial": {
+    "ok": true,
+    "error": null,
+    "set": "rs0",
+    "term": 32,
+    "members": [
+      {
+        "name": "127.0.0.1:27017",
+        "state": 2,
+        "stateStr": "SECONDARY",
+        "health": 1.0
+      },
+      {
+        "name": "127.0.0.1:27018",
+        "state": 1,
+        "stateStr": "PRIMARY",
+        "health": 1.0
+      },
+      {
+        "name": "127.0.0.1:27019",
+        "state": 2,
+        "stateStr": "SECONDARY",
+        "health": 1.0
+      }
+    ],
+    "settings": {
+      "chainingAllowed": true,
+      "heartbeatIntervalMillis": 1000,
+      "heartbeatTimeoutSecs": 10,
+      "electionTimeoutMillis": 5000,
+      "catchUpTimeoutMillis": -1,
+      "catchUpTakeoverDelayMillis": 30000,
+      "getLastErrorModes": {},
+      "getLastErrorDefaults": {
+        "w": 1,
+        "wtimeout": 0
+      },
+      "replicaSetId": "6b18a4a221ecf4f5c6ad3a6d"
+    },
+    "write_concern_majority_journal_default": true
+  },
+  "store_initial": {
+    "exists": true,
+    "counter": 0,
+    "version": 0,
+    "history_count": 0,
+    "history": [],
+    "primary": "127.0.0.1:27018",
+    "term": 32,
+    "read_concern": "majority",
+    "error": null
+  },
+  "load_started_utc": "2026-12-09T01:26:44.739Z",
+  "client_returncodes": [
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
+  "load_finished_utc": "2026-12-09T01:26:53.533Z",
+  "failure_error": null,
+  "kafka_log_records": 100,
+  "finished_utc": "2026-12-09T01:27:00.742Z",
+  "duration_s": 17.829,
+  "load_duration_s": 8.794,
+  "convergence": {
+    "converged": true,
+    "values": [
+      "(50, 50, 50)"
+    ],
+    "states": [
+      {
+        "host": "127.0.0.1:27017",
+        "myState": 2,
+        "stateStr": "SECONDARY",
+        "counter": 50,
+        "version": 50,
+        "history_count": 50,
+        "error": null
+      },
+      {
+        "host": "127.0.0.1:27018",
+        "myState": 1,
+        "stateStr": "PRIMARY",
+        "counter": 50,
+        "version": 50,
+        "history_count": 50,
+        "error": null
+      },
+      {
+        "host": "127.0.0.1:27019",
+        "myState": 2,
+        "stateStr": "SECONDARY",
+        "counter": 50,
+        "version": 50,
+        "history_count": 50,
+        "error": null
+      }
+    ],
+    "expected_counter": null,
+    "ids_ok": true,
+    "captured_at": "2026-12-09T01:27:00.807Z"
+  },
+  "store_final": {
+    "exists": true,
+    "counter": 50,
+    "version": 50,
+    "history_count": 50,
+    "history": [
+      {
+        "request_id": "c3-0001",
+        "client_id": "c3",
+        "sequence": 1,
+        "sync_node": "sync-3",
+        "sync_offset": 0,
+        "attempt": 1,
+        "applied_at": "2026-12-09T01:26:45.292Z"
+      },
+      {
+        "request_id": "c5-0001",
+        "client_id": "c5",
+        "sequence": 1,
+        "sync_node": "sync-5",
+        "sync_offset": 1,
+        "attempt": 1,
+        "applied_at": "2026-12-09T01:26:45.307Z"
+      },
+      {
+        "request_id": "c2-0001",
+        "client_id": "c2",
+        "sequence": 1,
+        "sync_node": "sync-2",
+        "sync_offset": 2,
+        "attempt": 1,
+        "applied_at": "2026-12-09T01:26:45.323Z"
+      },
+      {
+        "request_id": "c4-0001",
+        "client_id": "c4",
+        "sequence": 1,
+        "sync_node": "sync-4",
+        "sync_offset": 3,
+        "attempt": 1,
+        "applied_at": "2026-12-09T01:26:45.343Z"
+      },
+      {
+        "request_id": "c1-0001",
+        "client_id": "c1",
+        "sequence": 1,
+        "sync_node": "sync-1",
+        "sync_offset": 4,
+        "attempt": 1,
+        "applied_at": "2026-12-09T01:26:45.360Z"
+      },
+      {
+        "request_id": "c5-0002",
+        "client_id": "c5",
+        "sequence": 2,
+        "sync_node": "sync-5",
+        "sync_offset": 10,
+        "attempt": 1,
+        "applied_at": "2026-12-09T01:26:46.034Z"
+      },
+      {
+        "request_id": "c3-0002",
+        "client_id": "c3",
+        "sequence": 2,
+        "sync_node": "sync-3",
+        "sync_offset": 12,
+        "attempt": 1,
+        "applied_at": "2026-12-09T01:26:46.093Z"
+      },
+      {
+        "request_id": "c2-0002",
+        "client_id": "c2",
+        "sequence": 2,
+        "sync_node": "sync-2",
+        "sync_offset": 14,
+        "attempt": 1,
+        "applied_at": "2026-12-09T01:26:46.301Z"
+      },
+      {
+        "request_id": "c4-0002",
+        "client_id": "c4",
+        "sequence": 2,
+        "sync_node": "sync-4",
+        "sync_offset": 16,
+        "attempt": 1,
+        "applied_at": "2026-12-09T01:26:46.378Z"
+      },
+      {
+        "request_id": "c1-0002",
+        "client_id": "c1",
+        "sequence": 2,
+        "sync_node": "sync-1",
+        "sync_offset": 18,
+        "attempt": 1,
+        "applied_at": "2026-12-09T01:26:46.426Z"
+      },
+      {
+        "request_id": "c5-0003",
+        "client_id": "c5",
+        "sequence": 3,
+        "sync_node": "sync-5",
+        "sync_offset": 20,
+        "attempt": 1,
+        "applied_at": "2026-12-09T01:26:46.811Z"
+      },
+      {
+        "request_id": "c2-0003",
+        "client_id": "c2",
+        "sequence": 3,
+        "sync_node": "sync-2",
+        "sync_offset": 22,
+        "attempt": 1,
+        "applied_at": "2026-12-09T01:26:46.943Z"
+      },
+      {
+        "request_id": "c3-0003",
+        "client_id": "c3",
+        "sequence": 3,
+        "sync_node": "sync-3",
+        "sync_offset": 24,
+        "attempt": 1,
+        "applied_at": "2026-12-09T01:26:47.043Z"
+      },
+      {
+        "request_id": "c4-0003",
+        "client_id": "c4",
+        "sequence": 3,
+        "sync_node": "sync-4",
+        "sync_offset": 26,
+        "attempt": 1,
+        "applied_at": "2026-12-09T01:26:47.190Z"
+      },
+      {
+        "request_id": "c1-0003",
+        "client_id": "c1",
+        "sequence": 3,
+        "sync_node": "sync-1",
+        "sync_offset": 28,
+        "attempt": 1,
+        "applied_at": "2026-12-09T01:26:47.426Z"
+      },
+      {
+        "request_id": "c2-0004",
+        "client_id": "c2",
+        "sequence": 4,
+        "sync_node": "sync-2",
+        "sync_offset": 30,
+        "attempt": 1,
+        "applied_at": "2026-12-09T01:26:47.674Z"
+      },
+      {
+        "request_id": "c3-0004",
+        "client_id": "c3",
+        "sequence": 4,
+        "sync_node": "sync-3",
+        "sync_offset": 32,
+        "attempt": 1,
+        "applied_at": "2026-12-09T01:26:47.741Z"
+      },
+      {
+        "request_id": "c5-0004",
+        "client_id": "c5",
+        "sequence": 4,
+        "sync_node": "sync-5",
+        "sync_offset": 34,
+        "attempt": 1,
+        "applied_at": "2026-12-09T01:26:47.897Z"
+      },
+      {
+        "request_id": "c4-0004",
+        "client_id": "c4",
+        "sequence": 4,
+        "sync_node": "sync-4",
+        "sync_offset": 36,
+        "attempt": 1,
+        "applied_at": "2026-12-09T01:26:47.906Z"
+      },
+      {
+        "request_id": "c1-0004",
+        "client_id": "c1",
+        "sequence": 4,
+        "sync_node": "sync-1",
+        "sync_offset": 38,
+        "attempt": 1,
+        "applied_at": "2026-12-09T01:26:48.035Z"
+      },
+      {
+        "request_id": "c3-0005",
+        "client_id": "c3",
+        "sequence": 5,
+        "sync_node": "sync-3",
+        "sync_offset": 40,
+        "attempt": 1,
+        "applied_at": "2026-12-09T01:26:48.617Z"
+      },
+      {
+        "request_id": "c4-0005",
+        "client_id": "c4",
+        "sequence": 5,
+        "sync_node": "sync-4",
+        "sync_offset": 42,
+        "attempt": 1,
+        "applied_at": "2026-12-09T01:26:48.633Z"
+      },
+      {
+        "request_id": "c1-0005",
+        "client_id": "c1",
+        "sequence": 5,
+        "sync_node": "sync-1",
+        "sync_offset": 44,
+        "attempt": 1,
+        "applied_at": "2026-12-09T01:26:48.722Z"
+      },
+      {
+        "request_id": "c5-0005",
+        "client_id": "c5",
+        "sequence": 5,
+        "sync_node": "sync-5",
+        "sync_offset": 45,
+        "attempt": 1,
+        "applied_at": "2026-12-09T01:26:48.735Z"
+      },
+      {
+        "request_id": "c2-0005",
+        "client_id": "c2",
+        "sequence": 5,
+        "sync_node": "sync-2",
+        "sync_offset": 48,
+        "attempt": 1,
+        "applied_at": "2026-12-09T01:26:48.775Z"
+      },
+      {
+        "request_id": "c3-0006",
+        "client_id": "c3",
+        "sequence": 6,
+        "sync_node": "sync-3",
+        "sync_offset": 50,
+        "attempt": 1,
+        "applied_at": "2026-12-09T01:26:49.237Z"
+      },
+      {
+        "request_id": "c5-0006",
+        "client_id": "c5",
+        "sequence": 6,
+        "sync_node": "sync-5",
+        "sync_offset": 52,
+        "attempt": 1,
+        "applied_at": "2026-12-09T01:26:49.493Z"
+      },
+      {
+        "request_id": "c2-0006",
+        "client_id": "c2",
+        "sequence": 6,
+        "sync_node": "sync-2",
+        "sync_offset": 54,
+        "attempt": 1,
+        "applied_at": "2026-12-09T01:26:49.569Z"
+      },
+      {
+        "request_id": "c4-0006",
+        "client_id": "c4",
+        "sequence": 6,
+        "sync_node": "sync-4",
+        "sync_offset": 56,
+        "attempt": 1,
+        "applied_at": "2026-12-09T01:26:49.697Z"
+      },
+      {
+        "request_id": "c1-0006",
+        "client_id": "c1",
+        "sequence": 6,
+        "sync_node": "sync-1",
+        "sync_offset": 58,
+        "attempt": 1,
+        "applied_at": "2026-12-09T01:26:49.739Z"
+      },
+      {
+        "request_id": "c3-0007",
+        "client_id": "c3",
+        "sequence": 7,
+        "sync_node": "sync-3",
+        "sync_offset": 60,
+        "attempt": 1,
+        "applied_at": "2026-12-09T01:26:49.910Z"
+      },
+      {
+        "request_id": "c2-0007",
+        "client_id": "c2",
+        "sequence": 7,
+        "sync_node": "sync-2",
+        "sync_offset": 62,
+        "attempt": 1,
+        "applied_at": "2026-12-09T01:26:50.338Z"
+      },
+      {
+        "request_id": "c1-0007",
+        "client_id": "c1",
+        "sequence": 7,
+        "sync_node": "sync-1",
+        "sync_offset": 64,
+        "attempt": 1,
+        "applied_at": "2026-12-09T01:26:50.437Z"
+      },
+      {
+        "request_id": "c4-0007",
+        "client_id": "c4",
+        "sequence": 7,
+        "sync_node": "sync-4",
+        "sync_offset": 66,
+        "attempt": 1,
+        "applied_at": "2026-12-09T01:26:50.526Z"
+      },
+      {
+        "request_id": "c5-0007",
+        "client_id": "c5",
+        "sequence": 7,
+        "sync_node": "sync-5",
+        "sync_offset": 68,
+        "attempt": 1,
+        "applied_at": "2026-12-09T01:26:50.563Z"
+      },
+      {
+        "request_id": "c3-0008",
+        "client_id": "c3",
+        "sequence": 8,
+        "sync_node": "sync-3",
+        "sync_offset": 70,
+        "attempt": 1,
+        "applied_at": "2026-12-09T01:26:50.713Z"
+      },
+      {
+        "request_id": "c1-0008",
+        "client_id": "c1",
+        "sequence": 8,
+        "sync_node": "sync-1",
+        "sync_offset": 72,
+        "attempt": 1,
+        "applied_at": "2026-12-09T01:26:51.144Z"
+      },
+      {
+        "request_id": "c5-0008",
+        "client_id": "c5",
+        "sequence": 8,
+        "sync_node": "sync-5",
+        "sync_offset": 74,
+        "attempt": 1,
+        "applied_at": "2026-12-09T01:26:51.265Z"
+      },
+      {
+        "request_id": "c2-0008",
+        "client_id": "c2",
+        "sequence": 8,
+        "sync_node": "sync-2",
+        "sync_offset": 76,
+        "attempt": 1,
+        "applied_at": "2026-12-09T01:26:51.348Z"
+      },
+      {
+        "request_id": "c3-0009",
+        "client_id": "c3",
+        "sequence": 9,
+        "sync_node": "sync-3",
+        "sync_offset": 78,
+        "attempt": 1,
+        "applied_at": "2026-12-09T01:26:51.381Z"
+      },
+      {
+        "request_id": "c4-0008",
+        "client_id": "c4",
+        "sequence": 8,
+        "sync_node": "sync-4",
+        "sync_offset": 80,
+        "attempt": 1,
+        "applied_at": "2026-12-09T01:26:51.604Z"
+      },
+      {
+        "request_id": "c1-0009",
+        "client_id": "c1",
+        "sequence": 9,
+        "sync_node": "sync-1",
+        "sync_offset": 82,
+        "attempt": 1,
+        "applied_at": "2026-12-09T01:26:52.046Z"
+      },
+      {
+        "request_id": "c5-0009",
+        "client_id": "c5",
+        "sequence": 9,
+        "sync_node": "sync-5",
+        "sync_offset": 84,
+        "attempt": 1,
+        "applied_at": "2026-12-09T01:26:52.090Z"
+      },
+      {
+        "request_id": "c2-0009",
+        "client_id": "c2",
+        "sequence": 9,
+        "sync_node": "sync-2",
+        "sync_offset": 86,
+        "attempt": 1,
+        "applied_at": "2026-12-09T01:26:52.224Z"
+      },
+      {
+        "request_id": "c3-0010",
+        "client_id": "c3",
+        "sequence": 10,
+        "sync_node": "sync-3",
+        "sync_offset": 88,
+        "attempt": 1,
+        "applied_at": "2026-12-09T01:26:52.319Z"
+      },
+      {
+        "request_id": "c4-0009",
+        "client_id": "c4",
+        "sequence": 9,
+        "sync_node": "sync-4",
+        "sync_offset": 90,
+        "attempt": 1,
+        "applied_at": "2026-12-09T01:26:52.439Z"
+      },
+      {
+        "request_id": "c1-0010",
+        "client_id": "c1",
+        "sequence": 10,
+        "sync_node": "sync-1",
+        "sync_offset": 92,
+        "attempt": 1,
+        "applied_at": "2026-12-09T01:26:52.841Z"
+      },
+      {
+        "request_id": "c5-0010",
+        "client_id": "c5",
+        "sequence": 10,
+        "sync_node": "sync-5",
+        "sync_offset": 94,
+        "attempt": 1,
+        "applied_at": "2026-12-09T01:26:52.948Z"
+      },
+      {
+        "request_id": "c2-0010",
+        "client_id": "c2",
+        "sequence": 10,
+        "sync_node": "sync-2",
+        "sync_offset": 96,
+        "attempt": 1,
+        "applied_at": "2026-12-09T01:26:53.247Z"
+      },
+      {
+        "request_id": "c4-0010",
+        "client_id": "c4",
+        "sequence": 10,
+        "sync_node": "sync-4",
+        "sync_offset": 98,
+        "attempt": 1,
+        "applied_at": "2026-12-09T01:26:53.457Z"
+      }
+    ],
+    "primary": "127.0.0.1:27018",
+    "term": 32,
+    "read_concern": "majority",
+    "error": null
+  }
+}

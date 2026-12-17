@@ -1,0 +1,564 @@
+{
+  "captured_at": "2026-12-09T01:32:05.402Z",
+  "members": [
+    {
+      "host": "127.0.0.1:27017",
+      "captured_at": "2026-12-09T01:32:05.347Z",
+      "hello": {
+        "isWritablePrimary": false,
+        "secondary": true,
+        "setName": "rs0",
+        "primary": "127.0.0.1:27018",
+        "electionId": null,
+        "maxElectionId": null,
+        "setVersion": 1,
+        "maxSetVersion": null
+      },
+      "rs_status": {
+        "set": "rs0",
+        "term": 40,
+        "myState": 2,
+        "members": [
+          {
+            "name": "127.0.0.1:27017",
+            "state": 2,
+            "stateStr": "SECONDARY",
+            "health": 1.0,
+            "self": true
+          },
+          {
+            "name": "127.0.0.1:27018",
+            "state": 1,
+            "stateStr": "PRIMARY",
+            "health": 1.0,
+            "self": false
+          },
+          {
+            "name": "127.0.0.1:27019",
+            "state": 2,
+            "stateStr": "SECONDARY",
+            "health": 1.0,
+            "self": false
+          }
+        ]
+      },
+      "resource": {
+        "counter": 50,
+        "version": 50,
+        "history_count": 50,
+        "request_ids": [
+          "c5-0001",
+          "c1-0001",
+          "c2-0001",
+          "c3-0001",
+          "c4-0001",
+          "c5-0002",
+          "c3-0002",
+          "c4-0002",
+          "c1-0002",
+          "c2-0002",
+          "c5-0003",
+          "c3-0003",
+          "c1-0003",
+          "c4-0003",
+          "c5-0004",
+          "c2-0003",
+          "c3-0004",
+          "c1-0004",
+          "c3-0005",
+          "c2-0004",
+          "c4-0004",
+          "c5-0005",
+          "c4-0005",
+          "c1-0005",
+          "c3-0006",
+          "c2-0005",
+          "c5-0006",
+          "c4-0006",
+          "c3-0007",
+          "c2-0006",
+          "c1-0006",
+          "c5-0007",
+          "c3-0008",
+          "c4-0007",
+          "c2-0007",
+          "c1-0007",
+          "c5-0008",
+          "c3-0009",
+          "c4-0008",
+          "c2-0008",
+          "c5-0009",
+          "c3-0010",
+          "c1-0008",
+          "c4-0009",
+          "c5-0010",
+          "c1-0009",
+          "c2-0009",
+          "c4-0010",
+          "c2-0010",
+          "c1-0010"
+        ],
+        "updated_at": "2026-12-09T01:31:56.277Z"
+      },
+      "oplog_tail": {
+        "ts": "Timestamp(1796779920, 1)",
+        "op": "c",
+        "ns": "admin.$cmd",
+        "o": {
+          "applyOps": [
+            {
+              "op": "d",
+              "ns": "config.system.sessions",
+              "ui": "b'U\\x13\\xff\\x1b\\xa0$G\\xb5\\xaf\\xa3\\xfd\\xf8\\xb3.N\\x8a'",
+              "o": {
+                "_id": {
+                  "id": "b'\\x8b\\x06\\x84|\\xe1\\xcbDZ\\x8c\\xfcUH\\xa5\\xfd$\\r'",
+                  "uid": "b\"\\xe3\\xb0\\xc4B\\x98\\xfc\\x1c\\x14\\x9a\\xfb\\xf4\\xc8\\x99o\\xb9$'\\xaeA\\xe4d\\x9b\\x93L\\xa4\\x95\\x99\\x1bxR\\xb8U\""
+                }
+              }
+            },
+            {
+              "op": "d",
+              "ns": "config.system.sessions",
+              "ui": "b'U\\x13\\xff\\x1b\\xa0$G\\xb5\\xaf\\xa3\\xfd\\xf8\\xb3.N\\x8a'",
+              "o": {
+                "_id": {
+                  "id": "b'\\x89\\x1f\\xc2\\xf6@\\xa7D\\x88\\x81N\\xe0\\xb9\\xe1V\\x1fr'",
+                  "uid": "b\"\\xe3\\xb0\\xc4B\\x98\\xfc\\x1c\\x14\\x9a\\xfb\\xf4\\xc8\\x99o\\xb9$'\\xaeA\\xe4d\\x9b\\x93L\\xa4\\x95\\x99\\x1bxR\\xb8U\""
+                }
+              }
+            },
+            {
+              "op": "d",
+              "ns": "config.system.sessions",
+              "ui": "b'U\\x13\\xff\\x1b\\xa0$G\\xb5\\xaf\\xa3\\xfd\\xf8\\xb3.N\\x8a'",
+              "o": {
+                "_id": {
+                  "id": "b'T\\xd9\\x0b7P3H\\xd3\\xbeU\\x89e\\x08Wh\\xe5'",
+                  "uid": "b\"\\xe3\\xb0\\xc4B\\x98\\xfc\\x1c\\x14\\x9a\\xfb\\xf4\\xc8\\x99o\\xb9$'\\xaeA\\xe4d\\x9b\\x93L\\xa4\\x95\\x99\\x1bxR\\xb8U\""
+                }
+              }
+            },
+            {
+              "op": "d",
+              "ns": "config.system.sessions",
+              "ui": "b'U\\x13\\xff\\x1b\\xa0$G\\xb5\\xaf\\xa3\\xfd\\xf8\\xb3.N\\x8a'",
+              "o": {
+                "_id": {
+                  "id": "b't\\xc8,\\xc9-\\xa4M3\\x9c&\\x17\\x19\\xb9\\xa3 \\xbb'",
+                  "uid": "b\"\\xe3\\xb0\\xc4B\\x98\\xfc\\x1c\\x14\\x9a\\xfb\\xf4\\xc8\\x99o\\xb9$'\\xaeA\\xe4d\\x9b\\x93L\\xa4\\x95\\x99\\x1bxR\\xb8U\""
+                }
+              }
+            },
+            {
+              "op": "d",
+              "ns": "config.system.sessions",
+              "ui": "b'U\\x13\\xff\\x1b\\xa0$G\\xb5\\xaf\\xa3\\xfd\\xf8\\xb3.N\\x8a'",
+              "o": {
+                "_id": {
+                  "id": "b'\\x15\\x10h\\xbf\\xac\\xb2L\\x8a\\x8c\\x7fZ\\xaf\\x1fM\\xd3\\xb0'",
+                  "uid": "b\"\\xe3\\xb0\\xc4B\\x98\\xfc\\x1c\\x14\\x9a\\xfb\\xf4\\xc8\\x99o\\xb9$'\\xaeA\\xe4d\\x9b\\x93L\\xa4\\x95\\x99\\x1bxR\\xb8U\""
+                }
+              }
+            }
+          ]
+        }
+      },
+      "error": null
+    },
+    {
+      "host": "127.0.0.1:27018",
+      "captured_at": "2026-12-09T01:32:05.365Z",
+      "hello": {
+        "isWritablePrimary": true,
+        "secondary": false,
+        "setName": "rs0",
+        "primary": "127.0.0.1:27018",
+        "electionId": "7fffffff0000000000000028",
+        "maxElectionId": null,
+        "setVersion": 1,
+        "maxSetVersion": null
+      },
+      "rs_status": {
+        "set": "rs0",
+        "term": 40,
+        "myState": 1,
+        "members": [
+          {
+            "name": "127.0.0.1:27017",
+            "state": 2,
+            "stateStr": "SECONDARY",
+            "health": 1.0,
+            "self": false
+          },
+          {
+            "name": "127.0.0.1:27018",
+            "state": 1,
+            "stateStr": "PRIMARY",
+            "health": 1.0,
+            "self": true
+          },
+          {
+            "name": "127.0.0.1:27019",
+            "state": 2,
+            "stateStr": "SECONDARY",
+            "health": 1.0,
+            "self": false
+          }
+        ]
+      },
+      "resource": {
+        "counter": 50,
+        "version": 50,
+        "history_count": 50,
+        "request_ids": [
+          "c5-0001",
+          "c1-0001",
+          "c2-0001",
+          "c3-0001",
+          "c4-0001",
+          "c5-0002",
+          "c3-0002",
+          "c4-0002",
+          "c1-0002",
+          "c2-0002",
+          "c5-0003",
+          "c3-0003",
+          "c1-0003",
+          "c4-0003",
+          "c5-0004",
+          "c2-0003",
+          "c3-0004",
+          "c1-0004",
+          "c3-0005",
+          "c2-0004",
+          "c4-0004",
+          "c5-0005",
+          "c4-0005",
+          "c1-0005",
+          "c3-0006",
+          "c2-0005",
+          "c5-0006",
+          "c4-0006",
+          "c3-0007",
+          "c2-0006",
+          "c1-0006",
+          "c5-0007",
+          "c3-0008",
+          "c4-0007",
+          "c2-0007",
+          "c1-0007",
+          "c5-0008",
+          "c3-0009",
+          "c4-0008",
+          "c2-0008",
+          "c5-0009",
+          "c3-0010",
+          "c1-0008",
+          "c4-0009",
+          "c5-0010",
+          "c1-0009",
+          "c2-0009",
+          "c4-0010",
+          "c2-0010",
+          "c1-0010"
+        ],
+        "updated_at": "2026-12-09T01:31:56.277Z"
+      },
+      "oplog_tail": {
+        "ts": "Timestamp(1796779920, 1)",
+        "op": "c",
+        "ns": "admin.$cmd",
+        "o": {
+          "applyOps": [
+            {
+              "op": "d",
+              "ns": "config.system.sessions",
+              "ui": "b'U\\x13\\xff\\x1b\\xa0$G\\xb5\\xaf\\xa3\\xfd\\xf8\\xb3.N\\x8a'",
+              "o": {
+                "_id": {
+                  "id": "b'\\x8b\\x06\\x84|\\xe1\\xcbDZ\\x8c\\xfcUH\\xa5\\xfd$\\r'",
+                  "uid": "b\"\\xe3\\xb0\\xc4B\\x98\\xfc\\x1c\\x14\\x9a\\xfb\\xf4\\xc8\\x99o\\xb9$'\\xaeA\\xe4d\\x9b\\x93L\\xa4\\x95\\x99\\x1bxR\\xb8U\""
+                }
+              }
+            },
+            {
+              "op": "d",
+              "ns": "config.system.sessions",
+              "ui": "b'U\\x13\\xff\\x1b\\xa0$G\\xb5\\xaf\\xa3\\xfd\\xf8\\xb3.N\\x8a'",
+              "o": {
+                "_id": {
+                  "id": "b'\\x89\\x1f\\xc2\\xf6@\\xa7D\\x88\\x81N\\xe0\\xb9\\xe1V\\x1fr'",
+                  "uid": "b\"\\xe3\\xb0\\xc4B\\x98\\xfc\\x1c\\x14\\x9a\\xfb\\xf4\\xc8\\x99o\\xb9$'\\xaeA\\xe4d\\x9b\\x93L\\xa4\\x95\\x99\\x1bxR\\xb8U\""
+                }
+              }
+            },
+            {
+              "op": "d",
+              "ns": "config.system.sessions",
+              "ui": "b'U\\x13\\xff\\x1b\\xa0$G\\xb5\\xaf\\xa3\\xfd\\xf8\\xb3.N\\x8a'",
+              "o": {
+                "_id": {
+                  "id": "b'T\\xd9\\x0b7P3H\\xd3\\xbeU\\x89e\\x08Wh\\xe5'",
+                  "uid": "b\"\\xe3\\xb0\\xc4B\\x98\\xfc\\x1c\\x14\\x9a\\xfb\\xf4\\xc8\\x99o\\xb9$'\\xaeA\\xe4d\\x9b\\x93L\\xa4\\x95\\x99\\x1bxR\\xb8U\""
+                }
+              }
+            },
+            {
+              "op": "d",
+              "ns": "config.system.sessions",
+              "ui": "b'U\\x13\\xff\\x1b\\xa0$G\\xb5\\xaf\\xa3\\xfd\\xf8\\xb3.N\\x8a'",
+              "o": {
+                "_id": {
+                  "id": "b't\\xc8,\\xc9-\\xa4M3\\x9c&\\x17\\x19\\xb9\\xa3 \\xbb'",
+                  "uid": "b\"\\xe3\\xb0\\xc4B\\x98\\xfc\\x1c\\x14\\x9a\\xfb\\xf4\\xc8\\x99o\\xb9$'\\xaeA\\xe4d\\x9b\\x93L\\xa4\\x95\\x99\\x1bxR\\xb8U\""
+                }
+              }
+            },
+            {
+              "op": "d",
+              "ns": "config.system.sessions",
+              "ui": "b'U\\x13\\xff\\x1b\\xa0$G\\xb5\\xaf\\xa3\\xfd\\xf8\\xb3.N\\x8a'",
+              "o": {
+                "_id": {
+                  "id": "b'\\x15\\x10h\\xbf\\xac\\xb2L\\x8a\\x8c\\x7fZ\\xaf\\x1fM\\xd3\\xb0'",
+                  "uid": "b\"\\xe3\\xb0\\xc4B\\x98\\xfc\\x1c\\x14\\x9a\\xfb\\xf4\\xc8\\x99o\\xb9$'\\xaeA\\xe4d\\x9b\\x93L\\xa4\\x95\\x99\\x1bxR\\xb8U\""
+                }
+              }
+            }
+          ]
+        }
+      },
+      "error": null
+    },
+    {
+      "host": "127.0.0.1:27019",
+      "captured_at": "2026-12-09T01:32:05.389Z",
+      "hello": {
+        "isWritablePrimary": false,
+        "secondary": true,
+        "setName": "rs0",
+        "primary": "127.0.0.1:27018",
+        "electionId": null,
+        "maxElectionId": null,
+        "setVersion": 1,
+        "maxSetVersion": null
+      },
+      "rs_status": {
+        "set": "rs0",
+        "term": 40,
+        "myState": 2,
+        "members": [
+          {
+            "name": "127.0.0.1:27017",
+            "state": 2,
+            "stateStr": "SECONDARY",
+            "health": 1.0,
+            "self": false
+          },
+          {
+            "name": "127.0.0.1:27018",
+            "state": 1,
+            "stateStr": "PRIMARY",
+            "health": 1.0,
+            "self": false
+          },
+          {
+            "name": "127.0.0.1:27019",
+            "state": 2,
+            "stateStr": "SECONDARY",
+            "health": 1.0,
+            "self": true
+          }
+        ]
+      },
+      "resource": {
+        "counter": 50,
+        "version": 50,
+        "history_count": 50,
+        "request_ids": [
+          "c5-0001",
+          "c1-0001",
+          "c2-0001",
+          "c3-0001",
+          "c4-0001",
+          "c5-0002",
+          "c3-0002",
+          "c4-0002",
+          "c1-0002",
+          "c2-0002",
+          "c5-0003",
+          "c3-0003",
+          "c1-0003",
+          "c4-0003",
+          "c5-0004",
+          "c2-0003",
+          "c3-0004",
+          "c1-0004",
+          "c3-0005",
+          "c2-0004",
+          "c4-0004",
+          "c5-0005",
+          "c4-0005",
+          "c1-0005",
+          "c3-0006",
+          "c2-0005",
+          "c5-0006",
+          "c4-0006",
+          "c3-0007",
+          "c2-0006",
+          "c1-0006",
+          "c5-0007",
+          "c3-0008",
+          "c4-0007",
+          "c2-0007",
+          "c1-0007",
+          "c5-0008",
+          "c3-0009",
+          "c4-0008",
+          "c2-0008",
+          "c5-0009",
+          "c3-0010",
+          "c1-0008",
+          "c4-0009",
+          "c5-0010",
+          "c1-0009",
+          "c2-0009",
+          "c4-0010",
+          "c2-0010",
+          "c1-0010"
+        ],
+        "updated_at": "2026-12-09T01:31:56.277Z"
+      },
+      "oplog_tail": {
+        "ts": "Timestamp(1796779920, 1)",
+        "op": "c",
+        "ns": "admin.$cmd",
+        "o": {
+          "applyOps": [
+            {
+              "op": "d",
+              "ns": "config.system.sessions",
+              "ui": "b'U\\x13\\xff\\x1b\\xa0$G\\xb5\\xaf\\xa3\\xfd\\xf8\\xb3.N\\x8a'",
+              "o": {
+                "_id": {
+                  "id": "b'\\x8b\\x06\\x84|\\xe1\\xcbDZ\\x8c\\xfcUH\\xa5\\xfd$\\r'",
+                  "uid": "b\"\\xe3\\xb0\\xc4B\\x98\\xfc\\x1c\\x14\\x9a\\xfb\\xf4\\xc8\\x99o\\xb9$'\\xaeA\\xe4d\\x9b\\x93L\\xa4\\x95\\x99\\x1bxR\\xb8U\""
+                }
+              }
+            },
+            {
+              "op": "d",
+              "ns": "config.system.sessions",
+              "ui": "b'U\\x13\\xff\\x1b\\xa0$G\\xb5\\xaf\\xa3\\xfd\\xf8\\xb3.N\\x8a'",
+              "o": {
+                "_id": {
+                  "id": "b'\\x89\\x1f\\xc2\\xf6@\\xa7D\\x88\\x81N\\xe0\\xb9\\xe1V\\x1fr'",
+                  "uid": "b\"\\xe3\\xb0\\xc4B\\x98\\xfc\\x1c\\x14\\x9a\\xfb\\xf4\\xc8\\x99o\\xb9$'\\xaeA\\xe4d\\x9b\\x93L\\xa4\\x95\\x99\\x1bxR\\xb8U\""
+                }
+              }
+            },
+            {
+              "op": "d",
+              "ns": "config.system.sessions",
+              "ui": "b'U\\x13\\xff\\x1b\\xa0$G\\xb5\\xaf\\xa3\\xfd\\xf8\\xb3.N\\x8a'",
+              "o": {
+                "_id": {
+                  "id": "b'T\\xd9\\x0b7P3H\\xd3\\xbeU\\x89e\\x08Wh\\xe5'",
+                  "uid": "b\"\\xe3\\xb0\\xc4B\\x98\\xfc\\x1c\\x14\\x9a\\xfb\\xf4\\xc8\\x99o\\xb9$'\\xaeA\\xe4d\\x9b\\x93L\\xa4\\x95\\x99\\x1bxR\\xb8U\""
+                }
+              }
+            },
+            {
+              "op": "d",
+              "ns": "config.system.sessions",
+              "ui": "b'U\\x13\\xff\\x1b\\xa0$G\\xb5\\xaf\\xa3\\xfd\\xf8\\xb3.N\\x8a'",
+              "o": {
+                "_id": {
+                  "id": "b't\\xc8,\\xc9-\\xa4M3\\x9c&\\x17\\x19\\xb9\\xa3 \\xbb'",
+                  "uid": "b\"\\xe3\\xb0\\xc4B\\x98\\xfc\\x1c\\x14\\x9a\\xfb\\xf4\\xc8\\x99o\\xb9$'\\xaeA\\xe4d\\x9b\\x93L\\xa4\\x95\\x99\\x1bxR\\xb8U\""
+                }
+              }
+            },
+            {
+              "op": "d",
+              "ns": "config.system.sessions",
+              "ui": "b'U\\x13\\xff\\x1b\\xa0$G\\xb5\\xaf\\xa3\\xfd\\xf8\\xb3.N\\x8a'",
+              "o": {
+                "_id": {
+                  "id": "b'\\x15\\x10h\\xbf\\xac\\xb2L\\x8a\\x8c\\x7fZ\\xaf\\x1fM\\xd3\\xb0'",
+                  "uid": "b\"\\xe3\\xb0\\xc4B\\x98\\xfc\\x1c\\x14\\x9a\\xfb\\xf4\\xc8\\x99o\\xb9$'\\xaeA\\xe4d\\x9b\\x93L\\xa4\\x95\\x99\\x1bxR\\xb8U\""
+                }
+              }
+            }
+          ]
+        }
+      },
+      "error": null
+    }
+  ],
+  "primaries": [
+    "127.0.0.1:27018"
+  ],
+  "states": [
+    {
+      "host": "127.0.0.1:27017",
+      "myState": 2,
+      "stateStr": "SECONDARY",
+      "counter": 50,
+      "version": 50,
+      "history_count": 50,
+      "error": null
+    },
+    {
+      "host": "127.0.0.1:27018",
+      "myState": 1,
+      "stateStr": "PRIMARY",
+      "counter": 50,
+      "version": 50,
+      "history_count": 50,
+      "error": null
+    },
+    {
+      "host": "127.0.0.1:27019",
+      "myState": 2,
+      "stateStr": "SECONDARY",
+      "counter": 50,
+      "version": 50,
+      "history_count": 50,
+      "error": null
+    }
+  ],
+  "primary_info": {
+    "primary": "127.0.0.1:27018",
+    "is_writable_primary": true,
+    "set_name": "rs0",
+    "election_id": "7fffffff0000000000000028",
+    "max_election_id": null,
+    "term": 40,
+    "error": null,
+    "members": [
+      {
+        "name": "127.0.0.1:27017",
+        "state": 2,
+        "state_str": "SECONDARY",
+        "health": 1.0,
+        "self": false
+      },
+      {
+        "name": "127.0.0.1:27018",
+        "state": 1,
+        "state_str": "PRIMARY",
+        "health": 1.0,
+        "self": true
+      },
+      {
+        "name": "127.0.0.1:27019",
+        "state": 2,
+        "state_str": "SECONDARY",
+        "health": 1.0,
+        "self": false
+      }
+    ]
+  }
+}

@@ -1,0 +1,424 @@
+{
+  "runs": [
+    {
+      "run_id": "E0-baseline-majority-20261208-222142-s3000-r1-f91c",
+      "scenario": "E0-baseline-majority",
+      "ok": true,
+      "files": [
+        "meta.json",
+        "verification.json",
+        "summary.json",
+        "store_initial.json",
+        "store_final_snapshot.json",
+        "logs.tar.gz"
+      ]
+    },
+    {
+      "run_id": "E0-baseline-majority-20261208-222153-s3001-r2-92a2",
+      "scenario": "E0-baseline-majority",
+      "ok": true,
+      "files": [
+        "meta.json",
+        "verification.json",
+        "summary.json",
+        "store_initial.json",
+        "store_final_snapshot.json",
+        "logs.tar.gz"
+      ]
+    },
+    {
+      "run_id": "E0-baseline-majority-20261208-222202-s3002-r3-345e",
+      "scenario": "E0-baseline-majority",
+      "ok": true,
+      "files": [
+        "meta.json",
+        "verification.json",
+        "summary.json",
+        "store_initial.json",
+        "store_final_snapshot.json",
+        "logs.tar.gz"
+      ]
+    },
+    {
+      "run_id": "E1-baseline-w1-20261208-222214-s3100-r1-7f8c",
+      "scenario": "E1-baseline-w1",
+      "ok": true,
+      "files": [
+        "meta.json",
+        "verification.json",
+        "summary.json",
+        "store_initial.json",
+        "store_final_snapshot.json",
+        "logs.tar.gz"
+      ]
+    },
+    {
+      "run_id": "E1-baseline-w1-20261208-222225-s3101-r2-81e5",
+      "scenario": "E1-baseline-w1",
+      "ok": true,
+      "files": [
+        "meta.json",
+        "verification.json",
+        "summary.json",
+        "store_initial.json",
+        "store_final_snapshot.json",
+        "logs.tar.gz"
+      ]
+    },
+    {
+      "run_id": "E1-baseline-w1-20261208-222234-s3102-r3-f56e",
+      "scenario": "E1-baseline-w1",
+      "ok": true,
+      "files": [
+        "meta.json",
+        "verification.json",
+        "summary.json",
+        "store_initial.json",
+        "store_final_snapshot.json",
+        "logs.tar.gz"
+      ]
+    },
+    {
+      "run_id": "E2-f2-1-secondary-idle-20261208-222247-s3200-r1-c231",
+      "scenario": "E2-f2-1-secondary-idle",
+      "ok": true,
+      "files": [
+        "meta.json",
+        "verification.json",
+        "summary.json",
+        "failures.jsonl",
+        "store_initial.json",
+        "store_final_snapshot.json",
+        "logs.tar.gz"
+      ]
+    },
+    {
+      "run_id": "E2-f2-1-secondary-idle-20261208-222307-s3201-r2-697c",
+      "scenario": "E2-f2-1-secondary-idle",
+      "ok": true,
+      "files": [
+        "meta.json",
+        "verification.json",
+        "summary.json",
+        "failures.jsonl",
+        "store_initial.json",
+        "store_final_snapshot.json",
+        "logs.tar.gz"
+      ]
+    },
+    {
+      "run_id": "E2-f2-1-secondary-idle-20261208-222328-s3202-r3-c400",
+      "scenario": "E2-f2-1-secondary-idle",
+      "ok": true,
+      "files": [
+        "meta.json",
+        "verification.json",
+        "summary.json",
+        "failures.jsonl",
+        "store_initial.json",
+        "store_final_snapshot.json",
+        "logs.tar.gz"
+      ]
+    },
+    {
+      "run_id": "E3-f2-1-primary-idle-20261208-222350-s3300-r1-8888",
+      "scenario": "E3-f2-1-primary-idle",
+      "ok": true,
+      "files": [
+        "meta.json",
+        "verification.json",
+        "summary.json",
+        "failures.jsonl",
+        "store_initial.json",
+        "store_final_snapshot.json",
+        "logs.tar.gz"
+      ]
+    },
+    {
+      "run_id": "E3-f2-1-primary-idle-20261208-222416-s3301-r2-5240",
+      "scenario": "E3-f2-1-primary-idle",
+      "ok": true,
+      "files": [
+        "meta.json",
+        "verification.json",
+        "summary.json",
+        "failures.jsonl",
+        "store_initial.json",
+        "store_final_snapshot.json",
+        "logs.tar.gz"
+      ]
+    },
+    {
+      "run_id": "E3-f2-1-primary-idle-20261208-222444-s3302-r3-289f",
+      "scenario": "E3-f2-1-primary-idle",
+      "ok": true,
+      "files": [
+        "meta.json",
+        "verification.json",
+        "summary.json",
+        "failures.jsonl",
+        "store_initial.json",
+        "store_final_snapshot.json",
+        "logs.tar.gz"
+      ]
+    },
+    {
+      "run_id": "E4-f2-2-primary-inflight-20261216-214116-s3400-r1-6683",
+      "scenario": "E4-f2-2-primary-inflight",
+      "ok": true,
+      "files": [
+        "meta.json",
+        "verification.json",
+        "summary.json",
+        "failures.jsonl",
+        "store_initial.json",
+        "store_final_snapshot.json",
+        "logs.tar.gz"
+      ]
+    },
+    {
+      "run_id": "E4-f2-2-primary-inflight-20261216-214155-s3401-r2-4365",
+      "scenario": "E4-f2-2-primary-inflight",
+      "ok": true,
+      "files": [
+        "meta.json",
+        "verification.json",
+        "summary.json",
+        "failures.jsonl",
+        "store_initial.json",
+        "store_final_snapshot.json",
+        "logs.tar.gz"
+      ]
+    },
+    {
+      "run_id": "E4-f2-2-primary-inflight-20261216-214221-s3402-r3-aea9",
+      "scenario": "E4-f2-2-primary-inflight",
+      "ok": true,
+      "files": [
+        "meta.json",
+        "verification.json",
+        "summary.json",
+        "failures.jsonl",
+        "store_initial.json",
+        "store_final_snapshot.json",
+        "logs.tar.gz"
+      ]
+    },
+    {
+      "run_id": "E5-f2-3a-secondary-propagation-20261208-222625-s3500-r1-aeb7",
+      "scenario": "E5-f2-3a-secondary-propagation",
+      "ok": true,
+      "files": [
+        "meta.json",
+        "verification.json",
+        "summary.json",
+        "failures.jsonl",
+        "store_initial.json",
+        "store_final_snapshot.json",
+        "logs.tar.gz"
+      ]
+    },
+    {
+      "run_id": "E5-f2-3a-secondary-propagation-20261208-222642-s3501-r2-dc1a",
+      "scenario": "E5-f2-3a-secondary-propagation",
+      "ok": true,
+      "files": [
+        "meta.json",
+        "verification.json",
+        "summary.json",
+        "failures.jsonl",
+        "store_initial.json",
+        "store_final_snapshot.json",
+        "logs.tar.gz"
+      ]
+    },
+    {
+      "run_id": "E5-f2-3a-secondary-propagation-20261208-222700-s3502-r3-6bd9",
+      "scenario": "E5-f2-3a-secondary-propagation",
+      "ok": true,
+      "files": [
+        "meta.json",
+        "verification.json",
+        "summary.json",
+        "failures.jsonl",
+        "store_initial.json",
+        "store_final_snapshot.json",
+        "logs.tar.gz"
+      ]
+    },
+    {
+      "run_id": "E6-f2-3b-primary-midwrite-20261208-222720-s3600-r1-11d3",
+      "scenario": "E6-f2-3b-primary-midwrite",
+      "ok": true,
+      "files": [
+        "meta.json",
+        "verification.json",
+        "summary.json",
+        "failures.jsonl",
+        "store_initial.json",
+        "store_final_snapshot.json",
+        "logs.tar.gz"
+      ]
+    },
+    {
+      "run_id": "E6-f2-3b-primary-midwrite-20261208-222747-s3601-r2-6dcc",
+      "scenario": "E6-f2-3b-primary-midwrite",
+      "ok": true,
+      "files": [
+        "meta.json",
+        "verification.json",
+        "summary.json",
+        "failures.jsonl",
+        "store_initial.json",
+        "store_final_snapshot.json",
+        "logs.tar.gz"
+      ]
+    },
+    {
+      "run_id": "E6-f2-3b-primary-midwrite-20261208-222816-s3602-r3-721d",
+      "scenario": "E6-f2-3b-primary-midwrite",
+      "ok": true,
+      "files": [
+        "meta.json",
+        "verification.json",
+        "summary.json",
+        "failures.jsonl",
+        "store_initial.json",
+        "store_final_snapshot.json",
+        "logs.tar.gz"
+      ]
+    },
+    {
+      "run_id": "E7-quorum-loss-20261208-222845-s3700-r1-9838",
+      "scenario": "E7-quorum-loss",
+      "ok": true,
+      "files": [
+        "meta.json",
+        "verification.json",
+        "summary.json",
+        "failures.jsonl",
+        "store_initial.json",
+        "store_final_snapshot.json",
+        "logs.tar.gz"
+      ]
+    },
+    {
+      "run_id": "E7-quorum-loss-20261208-222935-s3701-r2-2828",
+      "scenario": "E7-quorum-loss",
+      "ok": true,
+      "files": [
+        "meta.json",
+        "verification.json",
+        "summary.json",
+        "failures.jsonl",
+        "store_initial.json",
+        "store_final_snapshot.json",
+        "logs.tar.gz"
+      ]
+    },
+    {
+      "run_id": "E7-quorum-loss-20261208-223023-s3702-r3-8c7d",
+      "scenario": "E7-quorum-loss",
+      "ok": true,
+      "files": [
+        "meta.json",
+        "verification.json",
+        "summary.json",
+        "failures.jsonl",
+        "store_initial.json",
+        "store_final_snapshot.json",
+        "logs.tar.gz"
+      ]
+    },
+    {
+      "run_id": "E8-w1-primary-failure-20261208-223113-s3800-r1-775f",
+      "scenario": "E8-w1-primary-failure",
+      "ok": true,
+      "files": [
+        "meta.json",
+        "verification.json",
+        "summary.json",
+        "failures.jsonl",
+        "store_initial.json",
+        "store_final_snapshot.json",
+        "logs.tar.gz"
+      ]
+    },
+    {
+      "run_id": "E8-w1-primary-failure-20261208-223138-s3801-r2-0c51",
+      "scenario": "E8-w1-primary-failure",
+      "ok": true,
+      "files": [
+        "meta.json",
+        "verification.json",
+        "summary.json",
+        "failures.jsonl",
+        "store_initial.json",
+        "store_final_snapshot.json",
+        "logs.tar.gz"
+      ]
+    },
+    {
+      "run_id": "E8-w1-primary-failure-20261208-223205-s3802-r3-feb4",
+      "scenario": "E8-w1-primary-failure",
+      "ok": true,
+      "files": [
+        "meta.json",
+        "verification.json",
+        "summary.json",
+        "failures.jsonl",
+        "store_initial.json",
+        "store_final_snapshot.json",
+        "logs.tar.gz"
+      ]
+    },
+    {
+      "run_id": "E9-w1-forced-rollback-20261208-223231-s3900-r1-3b32",
+      "scenario": "E9-w1-forced-rollback",
+      "ok": true,
+      "files": [
+        "meta.json",
+        "verification.json",
+        "summary.json",
+        "failures.jsonl",
+        "store_initial.json",
+        "store_final_snapshot.json",
+        "logs.tar.gz"
+      ]
+    },
+    {
+      "run_id": "E9-w1-forced-rollback-20261208-223315-s3901-r2-da01",
+      "scenario": "E9-w1-forced-rollback",
+      "ok": true,
+      "files": [
+        "meta.json",
+        "verification.json",
+        "summary.json",
+        "failures.jsonl",
+        "store_initial.json",
+        "store_final_snapshot.json",
+        "logs.tar.gz"
+      ]
+    },
+    {
+      "run_id": "E9-w1-forced-rollback-20261208-223355-s3902-r3-f3e1",
+      "scenario": "E9-w1-forced-rollback",
+      "ok": true,
+      "files": [
+        "meta.json",
+        "verification.json",
+        "summary.json",
+        "failures.jsonl",
+        "store_initial.json",
+        "store_final_snapshot.json",
+        "logs.tar.gz"
+      ]
+    }
+  ],
+  "extras": [
+    "aggregate.csv",
+    "report.md",
+    "store_fault_probe.json",
+    "monitoring.md"
+  ]
+}

@@ -1,0 +1,527 @@
+{
+  "name": "E9-w1-forced-rollback",
+  "run_id": "E9-w1-forced-rollback-20261208-223355-s3902-r3-f3e1",
+  "repetition": 3,
+  "seed": 3902,
+  "num_nodes": 5,
+  "num_clients": 5,
+  "sync_enabled": true,
+  "capacity": 1,
+  "requests_total": 50,
+  "clients": [
+    {
+      "client_id": "c1",
+      "requests": 10,
+      "think_time": [
+        0.6,
+        1.1
+      ],
+      "node_index": 1
+    },
+    {
+      "client_id": "c2",
+      "requests": 10,
+      "think_time": [
+        0.6,
+        1.1
+      ],
+      "node_index": 2
+    },
+    {
+      "client_id": "c3",
+      "requests": 10,
+      "think_time": [
+        0.6,
+        1.1
+      ],
+      "node_index": 3
+    },
+    {
+      "client_id": "c4",
+      "requests": 10,
+      "think_time": [
+        0.6,
+        1.1
+      ],
+      "node_index": 4
+    },
+    {
+      "client_id": "c5",
+      "requests": 10,
+      "think_time": [
+        0.6,
+        1.1
+      ],
+      "node_index": 5
+    }
+  ],
+  "think_time": [
+    0.6,
+    1.1
+  ],
+  "bootstrap": "localhost:9092",
+  "replication_factor": 1,
+  "min_insync_replicas": 1,
+  "retention_ms": 86400000,
+  "store": {
+    "uri": "mongodb://127.0.0.1:27017,127.0.0.1:27018,127.0.0.1:27019/?replicaSet=rs0",
+    "db": "tp3",
+    "collection": "resource",
+    "write_concern": "1",
+    "journal": false,
+    "read_concern": "local",
+    "wtimeout_ms": 5000,
+    "retry_deadline_s": 30.0
+  },
+  "failure": {
+    "type": "w1_forced_rollback",
+    "moment": "adversarial-window",
+    "after_requests": 5,
+    "duration_s": 4
+  },
+  "allow_incomplete": true,
+  "allow_confirmed_loss": true,
+  "expect_confirmed_loss": true,
+  "seeds": {
+    "base": 3902,
+    "clients": {
+      "c1": 8678635490897356166,
+      "c2": 10739349479291775586,
+      "c3": 12404919900233396791,
+      "c4": 13588872183709001228,
+      "c5": 8318189852748935520
+    },
+    "nodes": {
+      "sync-1": 12631957188084178352,
+      "sync-2": 7198660723701643980,
+      "sync-3": 7139612458717932384,
+      "sync-4": 10629273888316093711,
+      "sync-5": 11854835450595529507
+    }
+  },
+  "versions": {
+    "python": "3.14.4",
+    "platform": "Linux-7.0.0-44-generic-x86_64-desconocido-with-glibc2.43",
+    "confluent_kafka": "2.15.1",
+    "librdkafka": "('2.15.1', 34537983)",
+    "pymongo": "4.20.2"
+  },
+  "git_commit": "0f419ff0a777c662c98e320a265ec87662c7a279",
+  "hostname": "gruner-sanchez-HP-Laptop-14-ck0xxx",
+  "started_utc": "2026-12-09T01:33:55.346Z",
+  "topic": {
+    "name": "r-events-E9-w1-forced-rollback-20261208-223355-s3902-r3-f3e1",
+    "partitions": 1,
+    "replication_factor": 1,
+    "created": true,
+    "configs": {
+      "compression.type": "producer",
+      "leader.replication.throttled.replicas": "",
+      "remote.storage.enable": "false",
+      "message.downconversion.enable": "true",
+      "min.insync.replicas": "1",
+      "segment.jitter.ms": "0",
+      "local.retention.ms": "-2",
+      "cleanup.policy": "delete",
+      "flush.ms": "9223372036854775807",
+      "follower.replication.throttled.replicas": "",
+      "segment.bytes": "1073741824",
+      "retention.ms": "86400000",
+      "flush.messages": "9223372036854775807",
+      "message.format.version": "3.0-IV1",
+      "max.compaction.lag.ms": "9223372036854775807",
+      "file.delete.delay.ms": "60000",
+      "max.message.bytes": "1048588",
+      "min.compaction.lag.ms": "0",
+      "message.timestamp.type": "CreateTime",
+      "local.retention.bytes": "-2",
+      "preallocate": "false",
+      "min.cleanable.dirty.ratio": "0.5",
+      "index.interval.bytes": "4096",
+      "unclean.leader.election.enable": "false",
+      "retention.bytes": "-1",
+      "delete.retention.ms": "86400000",
+      "message.timestamp.after.max.ms": "9223372036854775807",
+      "message.timestamp.before.max.ms": "9223372036854775807",
+      "segment.ms": "604800000",
+      "message.timestamp.difference.max.ms": "9223372036854775807",
+      "segment.index.bytes": "10485760"
+    },
+    "partition_detail": [
+      {
+        "id": 0,
+        "leader": 1,
+        "replicas": [
+          1
+        ],
+        "isr": [
+          1
+        ]
+      }
+    ]
+  },
+  "failpoint_cleanup": [
+    {
+      "host": "127.0.0.1:27017",
+      "name": "failCommand",
+      "ok": true
+    },
+    {
+      "host": "127.0.0.1:27017",
+      "name": "stopReplProducer",
+      "ok": true
+    },
+    {
+      "host": "127.0.0.1:27018",
+      "name": "failCommand",
+      "ok": true
+    },
+    {
+      "host": "127.0.0.1:27018",
+      "name": "stopReplProducer",
+      "ok": true
+    },
+    {
+      "host": "127.0.0.1:27019",
+      "name": "failCommand",
+      "ok": true
+    },
+    {
+      "host": "127.0.0.1:27019",
+      "name": "stopReplProducer",
+      "ok": true
+    }
+  ],
+  "replica_set_initial": {
+    "ok": true,
+    "error": null,
+    "set": "rs0",
+    "term": 43,
+    "members": [
+      {
+        "name": "127.0.0.1:27017",
+        "state": 2,
+        "stateStr": "SECONDARY",
+        "health": 1.0
+      },
+      {
+        "name": "127.0.0.1:27018",
+        "state": 1,
+        "stateStr": "PRIMARY",
+        "health": 1.0
+      },
+      {
+        "name": "127.0.0.1:27019",
+        "state": 2,
+        "stateStr": "SECONDARY",
+        "health": 1.0
+      }
+    ],
+    "settings": {
+      "chainingAllowed": true,
+      "heartbeatIntervalMillis": 1000,
+      "heartbeatTimeoutSecs": 10,
+      "electionTimeoutMillis": 5000,
+      "catchUpTimeoutMillis": -1,
+      "catchUpTakeoverDelayMillis": 30000,
+      "getLastErrorModes": {},
+      "getLastErrorDefaults": {
+        "w": 1,
+        "wtimeout": 0
+      },
+      "replicaSetId": "6b18a4a221ecf4f5c6ad3a6d"
+    },
+    "write_concern_majority_journal_default": true
+  },
+  "store_initial": {
+    "exists": true,
+    "counter": 0,
+    "version": 0,
+    "history_count": 0,
+    "history": [],
+    "primary": "127.0.0.1:27018",
+    "term": 43,
+    "read_concern": "majority",
+    "error": null
+  },
+  "load_started_utc": "2026-12-09T01:33:56.693Z",
+  "client_returncodes": [
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
+  "load_finished_utc": "2026-12-09T01:34:21.157Z",
+  "failure_error": null,
+  "kafka_log_records": 100,
+  "finished_utc": "2026-12-09T01:34:34.730Z",
+  "duration_s": 39.384,
+  "load_duration_s": 24.464,
+  "convergence": {
+    "converged": true,
+    "values": [
+      "(24, 24, 24)"
+    ],
+    "states": [
+      {
+        "host": "127.0.0.1:27017",
+        "myState": 2,
+        "stateStr": "SECONDARY",
+        "counter": 24,
+        "version": 24,
+        "history_count": 24,
+        "error": null
+      },
+      {
+        "host": "127.0.0.1:27018",
+        "myState": 2,
+        "stateStr": "SECONDARY",
+        "counter": 24,
+        "version": 24,
+        "history_count": 24,
+        "error": null
+      },
+      {
+        "host": "127.0.0.1:27019",
+        "myState": 1,
+        "stateStr": "PRIMARY",
+        "counter": 24,
+        "version": 24,
+        "history_count": 24,
+        "error": null
+      }
+    ],
+    "expected_counter": null,
+    "ids_ok": true,
+    "captured_at": "2026-12-09T01:34:34.760Z"
+  },
+  "store_final": {
+    "exists": true,
+    "counter": 24,
+    "version": 24,
+    "history_count": 24,
+    "history": [
+      {
+        "request_id": "c3-0001",
+        "client_id": "c3",
+        "sequence": 1,
+        "sync_node": "sync-3",
+        "sync_offset": 0,
+        "attempt": 1,
+        "applied_at": "2026-12-09T01:33:57.036Z"
+      },
+      {
+        "request_id": "c2-0001",
+        "client_id": "c2",
+        "sequence": 1,
+        "sync_node": "sync-2",
+        "sync_offset": 1,
+        "attempt": 1,
+        "applied_at": "2026-12-09T01:33:57.053Z"
+      },
+      {
+        "request_id": "c4-0001",
+        "client_id": "c4",
+        "sequence": 1,
+        "sync_node": "sync-4",
+        "sync_offset": 2,
+        "attempt": 1,
+        "applied_at": "2026-12-09T01:33:57.063Z"
+      },
+      {
+        "request_id": "c5-0001",
+        "client_id": "c5",
+        "sequence": 1,
+        "sync_node": "sync-5",
+        "sync_offset": 3,
+        "attempt": 1,
+        "applied_at": "2026-12-09T01:33:57.075Z"
+      },
+      {
+        "request_id": "c1-0001",
+        "client_id": "c1",
+        "sequence": 1,
+        "sync_node": "sync-1",
+        "sync_offset": 4,
+        "attempt": 1,
+        "applied_at": "2026-12-09T01:33:57.085Z"
+      },
+      {
+        "request_id": "c2-0002",
+        "client_id": "c2",
+        "sequence": 2,
+        "sync_node": "sync-2",
+        "sync_offset": 10,
+        "attempt": 1,
+        "applied_at": "2026-12-09T01:33:57.692Z"
+      },
+      {
+        "request_id": "c4-0002",
+        "client_id": "c4",
+        "sequence": 2,
+        "sync_node": "sync-4",
+        "sync_offset": 12,
+        "attempt": 1,
+        "applied_at": "2026-12-09T01:33:57.777Z"
+      },
+      {
+        "request_id": "c3-0002",
+        "client_id": "c3",
+        "sequence": 2,
+        "sync_node": "sync-3",
+        "sync_offset": 14,
+        "attempt": 1,
+        "applied_at": "2026-12-09T01:33:57.907Z"
+      },
+      {
+        "request_id": "c1-0002",
+        "client_id": "c1",
+        "sequence": 2,
+        "sync_node": "sync-1",
+        "sync_offset": 16,
+        "attempt": 1,
+        "applied_at": "2026-12-09T01:33:57.957Z"
+      },
+      {
+        "request_id": "c5-0002",
+        "client_id": "c5",
+        "sequence": 2,
+        "sync_node": "sync-5",
+        "sync_offset": 18,
+        "attempt": 1,
+        "applied_at": "2026-12-09T01:33:58.085Z"
+      },
+      {
+        "request_id": "c4-0003",
+        "client_id": "c4",
+        "sequence": 3,
+        "sync_node": "sync-4",
+        "sync_offset": 20,
+        "attempt": 1,
+        "applied_at": "2026-12-09T01:33:58.455Z"
+      },
+      {
+        "request_id": "c3-0003",
+        "client_id": "c3",
+        "sequence": 3,
+        "sync_node": "sync-3",
+        "sync_offset": 22,
+        "attempt": 1,
+        "applied_at": "2026-12-09T01:33:58.566Z"
+      },
+      {
+        "request_id": "c1-0003",
+        "client_id": "c1",
+        "sequence": 3,
+        "sync_node": "sync-1",
+        "sync_offset": 23,
+        "attempt": 1,
+        "applied_at": "2026-12-09T01:33:58.625Z"
+      },
+      {
+        "request_id": "c2-0003",
+        "client_id": "c2",
+        "sequence": 3,
+        "sync_node": "sync-2",
+        "sync_offset": 26,
+        "attempt": 1,
+        "applied_at": "2026-12-09T01:33:58.703Z"
+      },
+      {
+        "request_id": "c5-0003",
+        "client_id": "c5",
+        "sequence": 3,
+        "sync_node": "sync-5",
+        "sync_offset": 28,
+        "attempt": 1,
+        "applied_at": "2026-12-09T01:33:58.981Z"
+      },
+      {
+        "request_id": "c2-0004",
+        "client_id": "c2",
+        "sequence": 4,
+        "sync_node": "sync-2",
+        "sync_offset": 30,
+        "attempt": 1,
+        "applied_at": "2026-12-09T01:33:59.366Z"
+      },
+      {
+        "request_id": "c4-0004",
+        "client_id": "c4",
+        "sequence": 4,
+        "sync_node": "sync-4",
+        "sync_offset": 32,
+        "attempt": 1,
+        "applied_at": "2026-12-09T01:33:59.422Z"
+      },
+      {
+        "request_id": "c3-0004",
+        "client_id": "c3",
+        "sequence": 4,
+        "sync_node": "sync-3",
+        "sync_offset": 34,
+        "attempt": 1,
+        "applied_at": "2026-12-09T01:33:59.443Z"
+      },
+      {
+        "request_id": "c1-0004",
+        "client_id": "c1",
+        "sequence": 4,
+        "sync_node": "sync-1",
+        "sync_offset": 36,
+        "attempt": 1,
+        "applied_at": "2026-12-09T01:33:59.523Z"
+      },
+      {
+        "request_id": "c2-0010",
+        "client_id": "c2",
+        "sequence": 10,
+        "sync_node": "sync-2",
+        "sync_offset": 90,
+        "attempt": 2,
+        "applied_at": "2026-12-09T01:34:15.128Z"
+      },
+      {
+        "request_id": "c4-0010",
+        "client_id": "c4",
+        "sequence": 10,
+        "sync_node": "sync-4",
+        "sync_offset": 91,
+        "attempt": 1,
+        "applied_at": "2026-12-09T01:34:20.186Z"
+      },
+      {
+        "request_id": "c5-0009",
+        "client_id": "c5",
+        "sequence": 9,
+        "sync_node": "sync-5",
+        "sync_offset": 92,
+        "attempt": 1,
+        "applied_at": "2026-12-09T01:34:20.241Z"
+      },
+      {
+        "request_id": "c1-0010",
+        "client_id": "c1",
+        "sequence": 10,
+        "sync_node": "sync-1",
+        "sync_offset": 93,
+        "attempt": 1,
+        "applied_at": "2026-12-09T01:34:20.293Z"
+      },
+      {
+        "request_id": "c5-0010",
+        "client_id": "c5",
+        "sequence": 10,
+        "sync_node": "sync-5",
+        "sync_offset": 98,
+        "attempt": 1,
+        "applied_at": "2026-12-09T01:34:21.066Z"
+      }
+    ],
+    "primary": "127.0.0.1:27019",
+    "term": 44,
+    "read_concern": "majority",
+    "error": null
+  }
+}

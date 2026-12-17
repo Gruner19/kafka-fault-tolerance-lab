@@ -1,0 +1,66 @@
+# Configura 3 VMs com um mongod por VM e inicia o replica set rs0 (N=3).
+#
+#   SSH_PRIVATE_KEY=~/.ssh/tp3.pem ansible-playbook -i inventories/hosts.yml site.yml
+#
+# O keyfile interno é gerado no controlador em /tmp/tp3-mongodb-keyfile e nunca
+# é versionado. O harness acessa as VMs pela URI privada, sem senha de cliente;
+# o security group limita 27017 ao próprio cluster e à VM do harness.
+- name: Cluster Store MongoDB (3 VMs, N=3)
+  hosts: mongodb
+  become: true
+  gather_facts: true
+
+  pre_tasks:
+    - name: Gerar keyfile interno do replica set (uma vez)
+      ansible.builtin.set_fact:
+        mongodb_keyfile: "{{ lookup('password', '/tmp/tp3-mongodb-keyfile length=64 chars=ascii_letters,digits') }}"
+      run_once: true
+      no_log: true
+
+  roles:
+    - mongodb
+
+  post_tasks:
+    - name: Iniciar o replica set no primeiro membro
+      ansible.builtin.shell: |
+        mongosh --quiet --port {{ mongodb_port }} --file /tmp/init_replset.js
+      args:
+        executable: /bin/bash
+      when: inventory_hostname == groups['mongodb'][0]
+      run_once: true
+      register: replset_init
+      changed_when: "'iniciado' in replset_init.stdout"
+
+    - name: Aguardar a eleição do primário
+      ansible.builtin.shell: |
+        mongosh --quiet --port {{ mongodb_port }} \
+          --eval 'rs.status().members.some(m => m.stateStr === "PRIMARY")'
+      args:
+        executable: /bin/bash
+      register: primary_wait
+      until: primary_wait.stdout | trim == "true"
+      retries: 30
+      delay: 2
+      changed_when: false
+      when: inventory_hostname == groups['mongodb'][0]
+      run_once: true
+
+    - name: Mostrar topologia final
+      ansible.builtin.shell: |
+        mongosh --quiet --port {{ mongodb_port }} --eval '
+          const s = rs.status();
+          print("set=" + s.set + " term=" + s.term);
+          s.members.forEach(m => print(m.name + " " + m.stateStr + " health=" + m.health));
+        '
+      args:
+        executable: /bin/bash
+      register: topology
+      changed_when: false
+      when: inventory_hostname == groups['mongodb'][0]
+      run_once: true
+
+    - name: Exibir topologia
+      ansible.builtin.debug:
+        msg: "{{ topology.stdout_lines }}"
+      when: inventory_hostname == groups['mongodb'][0]
+      run_once: true

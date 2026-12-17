@@ -1,0 +1,20 @@
+# E2 — F2.1: mata um secundário sem operação em voo; não deve haver eleição.
+name: E2-f2-1-secondary-idle
+num_nodes: 5
+num_clients: 5
+requests_per_client: [10, 10]
+think_time: [0.6, 1.1]
+seed: 3200
+sync_enabled: true
+repetitions: 3
+capacity: 1
+replication_factor: 1
+min_insync_replicas: 1
+store_write_concern: majority
+store_journal: true
+store_read_concern: majority
+failure:
+  type: kill_secondary
+  moment: idle
+  after_requests: 5
+  duration_s: 5
