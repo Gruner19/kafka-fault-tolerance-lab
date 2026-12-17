@@ -21,7 +21,7 @@ variable "ssh_admin_cidr" {
 }
 
 variable "mongodb_client_cidr" {
-  description = "CIDR da VM que executa o harness/monitor e acessa 27017"
+  description = "CIDR do host do harness/monitor (acessa 27017, 22 e exporters)"
   type        = string
 }
 
@@ -38,7 +38,13 @@ variable "disk_gb" {
 }
 
 variable "ubuntu_codename" {
-  description = "Codename da Ubuntu LTS"
+  description = "Codename da Ubuntu LTS (ex.: jammy = 22.04, noble = 24.04)"
+  type        = string
+  default     = "jammy"
+}
+
+variable "ubuntu_version" {
+  description = "Versão da Ubuntu LTS usada no filtro do AMI"
   type        = string
   default     = "22.04"
 }

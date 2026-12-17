@@ -281,8 +281,13 @@ entre outras. O dashboard tem painéis de disponibilidade, contador/histórico d
 
 ## 11. Infraestrutura opcional de 3 VMs
 
-`tp3/infra/` contém Terraform + Ansible para 3 VMs AWS, um mongod por VM, N=3.
-O contrato e a matriz não mudam; muda apenas o domínio de falha (VM inteira).
+`tp3/infra/` contém Terraform + Ansible para 3 VMs AWS (ou VMs locais), um
+mongod por VM, N=3. O contrato e a matriz não mudam; muda apenas o domínio de
+falha (VM inteira). O harness também aceita `TP3_FAILURE_MODE=ssh` para injetar
+as falhas via SSH + `systemctl`, com `TP3_MANAGE_MONGO=0` e
+`TP3_STORE_URI`/`TP3_BOOTSTRAP` apontando para as VMs. O playbook configura
+`enableTestCommands=1` (necessário para E4) e `Restart=no`; o cluster de
+laboratório fica sem autenticação de cliente, restrito por security group.
 Passo a passo em `tp3/infra/README.md`. A matriz entregue foi executada no
 Docker local; a infraestrutura é complementar e não exige credenciais no
 repositório.
@@ -354,9 +359,10 @@ de ponta a ponta nos logs do cliente, do nó e do Store.
   processos usa `ts_utc` e os snapshots do Store.
 - **Limite de recursos.** Os 3 mongod usam `wiredTigerCacheSizeGB=0.25` no host
   local; em VMs o Ansible usa 1 GB.
-- **Sem credenciais no repositório.** O keyfile das VMs é gerado no controlador;
-  a URI local não tem senha. Em produção, habilitar `security.authorization` e
-  TLS.
+- **Sem credenciais no repositório.** Nem o Docker local nem as VMs de
+  laboratório usam senha de cliente; nas VMs o security group restringe
+  27017/22/9216 ao cluster e ao host do harness. Em produção, habilitar
+  usuários, `security.authorization`, keyfile interno e TLS.
 
 ## 14. Entregáveis
 

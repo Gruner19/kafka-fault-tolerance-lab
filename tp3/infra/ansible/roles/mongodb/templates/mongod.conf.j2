@@ -16,8 +16,8 @@ net:
 replication:
   replSetName: {{ mongodb_replset }}
 
-security:
-  keyFile: {{ mongodb_keyfile_path }}
+setParameter:
+  enableTestCommands: 1
 
 processManagement:
   timeZoneInfo: /usr/share/zoneinfo

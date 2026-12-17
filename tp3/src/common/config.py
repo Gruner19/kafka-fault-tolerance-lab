@@ -7,6 +7,7 @@ Cluster Store (MongoDB), dos hooks de falha e dos clientes com retry.
 from __future__ import annotations
 
 import hashlib
+import os
 import random
 from dataclasses import dataclass, field, replace
 from pathlib import Path
@@ -134,6 +135,10 @@ class ScenarioConfig:
         values = {k: v for k, v in data.items() if k in known}
         extras = {k: v for k, v in data.items() if k not in known}
         values.setdefault("name", "sem-nome")
+        # Defaults de ambiente para execução remota (VMs): o YAML e a CLI
+        # continuam tendo precedência quando definem bootstrap/store_uri.
+        values.setdefault("bootstrap", os.environ.get("TP3_BOOTSTRAP") or DEFAULT_BOOTSTRAP)
+        values.setdefault("store_uri", os.environ.get("TP3_STORE_URI") or DEFAULT_MONGO_URI)
         config = cls(**values, raw=extras)
         if "clients" in data and data["clients"]:
             object.__setattr__(config, "clients", tuple(dict(item) for item in data["clients"]))

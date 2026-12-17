@@ -12,6 +12,10 @@ terraform {
       source  = "hashicorp/aws"
       version = "~> 5.0"
     }
+    null = {
+      source  = "hashicorp/null"
+      version = "~> 3.2"
+    }
   }
 }
 
@@ -25,7 +29,7 @@ data "aws_ami" "ubuntu" {
 
   filter {
     name   = "name"
-    values = ["ubuntu/images/hvm-ssd/ubuntu-${var.ubuntu_codename}-amd64-server-*"]
+    values = ["ubuntu/images/hvm-ssd/ubuntu-${var.ubuntu_codename}-${var.ubuntu_version}-amd64-server-*"]
   }
   filter {
     name   = "virtualization-type"
@@ -52,9 +56,17 @@ resource "aws_security_group" "mongodb" {
   }
 
   ingress {
+    description = "SSH do host do harness (systemctl/coleta de logs)"
+    from_port   = 22
+    to_port     = 22
+    protocol    = "tcp"
+    cidr_blocks = [var.mongodb_client_cidr]
+  }
+
+  ingress {
     description = "MongoDB entre membros do replica set"
     from_port   = 27017
-    to_port     = 27017
+    to_port   = 27017
     protocol    = "tcp"
     self        = true
   }
@@ -63,6 +75,14 @@ resource "aws_security_group" "mongodb" {
     description = "MongoDB para a VM do harness/monitor"
     from_port   = 27017
     to_port     = 27017
+    protocol    = "tcp"
+    cidr_blocks = [var.mongodb_client_cidr]
+  }
+
+  ingress {
+    description = "mongodb_exporter (monitoramento opcional) para o harness"
+    from_port   = 9216
+    to_port     = 9216
     protocol    = "tcp"
     cidr_blocks = [var.mongodb_client_cidr]
   }
@@ -110,7 +130,7 @@ resource "null_resource" "inventory" {
 
   provisioner "local-exec" {
     command = join(" ", [
-      "bash ${path.module}/render_inventory.sh",
+      "bash \"${path.module}/render_inventory.sh\"",
       join(",", aws_instance.mongodb[*].private_ip),
       join(",", aws_instance.mongodb[*].public_ip),
       var.mongodb_version,

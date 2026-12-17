@@ -43,10 +43,25 @@ class FailureController(threading.Thread):
         self.snapshot_dir.mkdir(parents=True, exist_ok=True)
         self.stop_event = threading.Event()
         self.error: Optional[str] = None
-        self.mode = os.environ.get("TP3_FAILURE_MODE", "docker")
+        self.mode = os.environ.get("TP3_FAILURE_MODE", "docker").strip().lower()
         hosts = store.member_hosts()
         self.containers = {
             host: os.environ.get(f"TP3_CONTAINER_{index + 1}", f"tp3-mongo{index + 1}")
+            for index, host in enumerate(hosts)
+        }
+        # Modo SSH/systemd para as 3 VMs: cada host do URI é mapeado para o alvo
+        # SSH. Por padrão usa o IP privado do próprio host (harness na VPC/VPN);
+        # TP3_VM_PUBLIC_IPS permite sobrescrever na mesma ordem do URI.
+        self.ssh_user = os.environ.get("TP3_SSH_USER", "ubuntu")
+        ssh_key = os.environ.get("TP3_SSH_KEY", "").strip()
+        self.ssh_key = os.path.expanduser(ssh_key) if ssh_key else ""
+        public_ips = [
+            item.strip()
+            for item in os.environ.get("TP3_VM_PUBLIC_IPS", "").split(",")
+            if item.strip()
+        ]
+        self.ssh_targets = {
+            host: (public_ips[index] if index < len(public_ips) else host.rsplit(":", 1)[0])
             for index, host in enumerate(hosts)
         }
         self._snapshot_seq = 0
@@ -99,30 +114,103 @@ class FailureController(threading.Thread):
             raise RuntimeError(f"host sem container mapeado: {host}")
         return self.containers[host]
 
-    def kill_host(self, host: str) -> dict:
-        result = self._docker("kill", "--signal=SIGKILL", self._container(host))
-        self._record(FAILURE, action="kill", host=host, container=self._container(host), **result)
+    # -- SSH/systemd (VMs) ------------------------------------------------
+    @property
+    def _uses_ssh(self) -> bool:
+        return self.mode in ("ssh", "systemd", "vm")
+
+    def _ssh(self, host: str, remote_command: str, timeout: float = 30.0) -> dict:
+        target = self.ssh_targets.get(host)
+        if not target:
+            raise RuntimeError(f"host sem alvo SSH mapeado: {host}")
+        command = [
+            "ssh",
+            "-o", "BatchMode=yes",
+            "-o", "ConnectTimeout=6",
+            "-o", "StrictHostKeyChecking=accept-new",
+        ]
+        if self.ssh_key:
+            command += ["-i", self.ssh_key, "-o", "IdentitiesOnly=yes"]
+        command += [f"{self.ssh_user}@{target}", remote_command]
+        try:
+            result = subprocess.run(
+                command,
+                capture_output=True,
+                text=True,
+                timeout=timeout,
+                check=False,
+            )
+            return {
+                "transport": "ssh",
+                "target": f"{self.ssh_user}@{target}",
+                "command": " ".join(command),
+                "returncode": result.returncode,
+                "stdout": result.stdout.strip(),
+                "stderr": result.stderr.strip(),
+            }
+        except (OSError, subprocess.SubprocessError) as exc:
+            return {
+                "transport": "ssh",
+                "target": f"{self.ssh_user}@{target}",
+                "command": " ".join(command),
+                "returncode": -1,
+                "stdout": "",
+                "stderr": f"{type(exc).__name__}: {exc}",
+            }
+
+    def _docker_result(self, host: str, *args: str, timeout: float = 30.0) -> dict:
+        result = self._docker(*args, timeout=timeout)
+        result["container"] = self._container(host)
         return result
+
+    def _host_action(
+        self,
+        host: str,
+        action: str,
+        event: str,
+        docker_args: tuple[str, ...],
+        remote_command: str,
+        *,
+        timeout: float = 30.0,
+    ) -> dict:
+        if self._uses_ssh:
+            result = self._ssh(host, remote_command, timeout=timeout)
+        else:
+            result = self._docker_result(host, *docker_args, timeout=timeout)
+        self._record(event, action=action, host=host, **result)
+        return result
+
+    def kill_host(self, host: str) -> dict:
+        return self._host_action(
+            host, "kill", FAILURE, ("kill", "--signal=SIGKILL", self._container(host)),
+            "sudo systemctl kill -s SIGKILL mongod",
+        )
 
     def stop_host(self, host: str) -> dict:
-        result = self._docker("stop", "-t", "1", self._container(host), timeout=20.0)
-        self._record(FAILURE, action="stop", host=host, container=self._container(host), **result)
-        return result
+        return self._host_action(
+            host, "stop", FAILURE, ("stop", "-t", "1", self._container(host)),
+            "sudo systemctl stop mongod", timeout=20.0,
+        )
 
     def start_host(self, host: str) -> dict:
-        result = self._docker("start", self._container(host), timeout=30.0)
-        self._record(RECOVERY, action="start", host=host, container=self._container(host), **result)
-        return result
+        return self._host_action(
+            host, "start", RECOVERY, ("start", self._container(host)),
+            "sudo systemctl reset-failed mongod >/dev/null 2>&1 || true; "
+            "sudo systemctl start mongod",
+            timeout=30.0,
+        )
 
     def pause_host(self, host: str) -> dict:
-        result = self._docker("pause", self._container(host))
-        self._record(FAILURE, action="pause", host=host, container=self._container(host), **result)
-        return result
+        return self._host_action(
+            host, "pause", FAILURE, ("pause", self._container(host)),
+            "sudo systemctl kill -s SIGSTOP mongod",
+        )
 
     def unpause_host(self, host: str) -> dict:
-        result = self._docker("unpause", self._container(host))
-        self._record(RECOVERY, action="unpause", host=host, container=self._container(host), **result)
-        return result
+        return self._host_action(
+            host, "unpause", RECOVERY, ("unpause", self._container(host)),
+            "sudo systemctl kill -s SIGCONT mongod",
+        )
 
     # -- failpoints -------------------------------------------------------
     def _direct_client(self, host: str) -> MongoClient:

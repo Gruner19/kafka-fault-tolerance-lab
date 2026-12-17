@@ -2,20 +2,13 @@
 #
 #   SSH_PRIVATE_KEY=~/.ssh/tp3.pem ansible-playbook -i inventories/hosts.yml site.yml
 #
-# O keyfile interno é gerado no controlador em /tmp/tp3-mongodb-keyfile e nunca
-# é versionado. O harness acessa as VMs pela URI privada, sem senha de cliente;
-# o security group limita 27017 ao próprio cluster e à VM do harness.
+# O cluster é de laboratório e roda sem autenticação de cliente, como no Docker
+# local; o security group restringe 27017/22 ao cluster e ao host do harness.
+# Em produção, habilitar usuários, security.authorization e TLS.
 - name: Cluster Store MongoDB (3 VMs, N=3)
   hosts: mongodb
   become: true
   gather_facts: true
-
-  pre_tasks:
-    - name: Gerar keyfile interno do replica set (uma vez)
-      ansible.builtin.set_fact:
-        mongodb_keyfile: "{{ lookup('password', '/tmp/tp3-mongodb-keyfile length=64 chars=ascii_letters,digits') }}"
-      run_once: true
-      no_log: true
 
   roles:
     - mongodb

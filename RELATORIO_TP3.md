@@ -386,7 +386,9 @@ A matriz gera `tp3/output/<cenário>/<run_id>/` com logs, snapshots,
 `report.md`. As versões estão em `tp3/README.md` e em `meta.json` de cada run.
 
 A infraestrutura de 3 VMs AWS (opção A) está em `tp3/infra/`, com Terraform e
-Ansible. Ela não é necessária para a matriz local e não contém credenciais.
+Ansible, e o harness suporta injeção de falhas via SSH/systemd
+(`TP3_FAILURE_MODE=ssh`). Ela não é necessária para a matriz local e não contém
+credenciais; o passo a passo está em `tp3/infra/README.md`.
 
 ## 10. Limitações
 
@@ -396,8 +398,9 @@ Ansible. Ela não é necessária para a matriz local e não contém credenciais.
 - O host local tem pouca memória; os mongod usam cache de 0.25 GB.
 - A ordem entre processos usa `ts_utc`; as latências usam `mono_ns` por
   processo, evitando misturar relógios.
-- A infraestrutura AWS não foi executada nesta entrega; o caminho local é a
-  evidência reproduzível.
+- A infraestrutura AWS não foi executada nesta entrega (Terraform/AWS CLI
+  ausentes no ambiente); o caminho local é a evidência reproduzível e a
+  infraestrutura de VMs é complementar.
 
 ## 11. Conclusão
 

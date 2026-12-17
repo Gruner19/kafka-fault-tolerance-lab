@@ -32,16 +32,6 @@
       - mongodb-mongosh
     state: present
 
-- name: Criar keyfile interno do replica set
-  ansible.builtin.copy:
-    content: "{{ mongodb_keyfile }}\n"
-    dest: "{{ mongodb_keyfile_path }}"
-    owner: mongodb
-    group: mongodb
-    mode: "0400"
-  no_log: true
-  notify: restart mongod
-
 - name: Configurar mongod
   ansible.builtin.template:
     src: mongod.conf.j2
@@ -50,6 +40,14 @@
     group: root
     mode: "0644"
   notify: restart mongod
+
+- name: Criar diretório de override do systemd
+  ansible.builtin.file:
+    path: /etc/systemd/system/mongod.service.d
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
 
 - name: Desabilitar restart automático (laboratório de falhas)
   ansible.builtin.copy:
@@ -74,6 +72,9 @@
   loop:
     - "{{ mongodb_db_path }}"
     - "{{ mongodb_log_path | dirname }}"
+
+- name: Aplicar configuração e override antes de iniciar
+  ansible.builtin.meta: flush_handlers
 
 - name: Habilitar e iniciar mongod
   ansible.builtin.systemd:
