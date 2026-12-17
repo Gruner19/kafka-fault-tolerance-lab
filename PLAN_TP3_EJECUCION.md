@@ -1,8 +1,10 @@
 # Plan de ejecución TP3 — Replicación y tolerancia a fallas
 
-> Documento interno de trabajo (español). Los entregables del TP (`tp3/README.md`,
-> reporte, comentarios, logs legibles y presentación) van en **pt-BR**, igual que
-> el TP2. Este archivo es solo el plan: **todavía no se ha modificado código**.
+> Documento interno de planificación (español), conservado como historial de
+> diseño. La implementación ya existe: la matriz E0–E9 archivada es de Docker
+> local (30/30 PASS); Prometheus/Grafana fueron verificados en AWS, pero la
+> matriz AWS todavía no tiene runs archivados. Para instrucciones vigentes,
+> consultar `tp3/README.md`, `tp3/infra/README.md` y `RELATORIO_TP3.md`.
 >
 > Referencia: enunciado TP3 BCC362 (2026) y solución TP2 existente en `tp2/`.
 
@@ -14,14 +16,16 @@
 |---|---|---|
 | Trilha | **B1 — MongoDB replica set** | Es una tecnología real de almacenamiento, con primario/secundarios, elección, oplog, write concern y reconexión de driver. Permite separar claramente **Sync** (Kafka, TP2) de **Store** (MongoDB, TP3), que es justo lo que pide la sección 1. |
 | Familia de fallas | **F2 — Elemento del Cluster Store** | Es la familia natural para B1 y permite estudiar los tres momentos con fallas de primario y de secundario. |
-| Entorno de ejecución | **Docker local (3 mongod en el mismo host)** | La spec acepta contenedores en el mismo host para fallas de procesos. Es reproducible y no requiere AWS. Se declarará que no demuestra pérdida del host. |
+| Entorno de ejecución | **Docker local como matriz reproducible; VMs AWS como topología observada** | Los 30 runs archivados son locales. En AWS se verificó la telemetría, pero la matriz de fallas aún no está documentada como ejecutada. |
 | Sync | **Reutilizar el TP2 (Kafka, 5 nodos, 5 clientes)** | Continuidad explícita con TP2; solo se reemplaza el `sleep` de la sección crítica por la escritura real en el Store. |
 | Contrato de `COMMITTED` | `w:"majority"`, `j:true`, `readConcern:"majority"`, `readPreference:"primary"` | La confirmación al cliente se da solo cuando la escritura está en el journal de una mayoría de miembros con datos y es visible por una lectura majority. |
 | Deduplicación | Actualización atómica de **un solo documento** `R` con filtro por `request_id` | Es atómica por documento (la spec lo permite explícitamente) y el `request_id` queda en el historial observable. |
-| Entregables | Código, README, configuración, scripts, hooks, logs seleccionados, verificador, reporte y 10–15 slides | Cubre la lista de la sección 8. |
+| Entregables | Código, README, configuración, scripts, hooks, logs seleccionados, verificador, reporte y slides | Los archivos vigentes están en `tp3/`; esta lista es el plan original. |
 
-**Pendiente de aprobación:** confirmar B1 + F2 + Docker local + entregables en pt-BR.
-Si se prefiere la trilha A (protocolo propio), ver §2.3 y el alcance alternativo.
+**Estado:** B1, F2, MongoDB, deduplicación atómica y entregables en pt-BR fueron
+implementados. Los resultados E0–E9 provienen del Docker local y tienen
+metadatos de host/loopback. En AWS solo se confirmó el estado del monitoreo;
+no se debe afirmar que la matriz fue ejecutada allí hasta archivar sus runs.
 
 ---
 
@@ -38,8 +42,9 @@ Si se prefiere la trilha A (protocolo propio), ver §2.3 y el alcance alternativ
   - en la sección crítica, `SimulatedCriticalSection.execute()` solo duerme.
 - `tp2/docker/docker-compose.dev.yml` levanta el Kafka de desarrollo (1 broker
   KRaft, `localhost:9092`). Ya está corriendo en este entorno.
-- La infraestructura AWS del TP1 (3 brokers Kafka) existe, pero **no es necesaria**
-  para el TP3 local. Se puede usar como extensión opcional.
+- La infraestructura AWS del TP1 (3 brokers Kafka) existe y el monitoreo TP3
+  fue verificado allí; la ejecución del harness/matriz en esas VMs no está
+  acreditada por los archivos de evidencia de este repositorio.
 
 ### 1.2 Lo que cambia en TP3
 
@@ -873,13 +878,14 @@ No copiar credenciales ni volúmenes de datos.
 | 1. Store layer | 1 día | `mongo_store.py`, modelos, hooks, tests | Dedup atómica (secuencial y concurrente), lookup, snapshots, reintentos. |
 | 2. Integración Sync | 1 día | nodo, cliente, cola adaptada, tests | 5 clientes/5 nodos contra Mongo; 50/50; sin doble efecto; reintentos resuelven. |
 | 3. Harness y fallas | 1 día | `run_experiment.py`, `failure_controller.py`, escenarios, hooks | Baseline y F2.1 corren; snapshots y timeline se generan. |
-| 4. Experimentos | 0.5–1 día | 3 reps de E0–E8 | Todos los runs con evidencia; sin violaciones inesperadas. |
+| 4. Experimentos | 0.5–1 día | 3 reps de E0–E9 | Todos los runs con evidencia; sin violaciones inesperadas. |
 | 5. Verificador/reporte | 1 día | V1–V9, agregación, `RELATORIO_TP3.md` | Clasificación completa; tablas y conclusiones. |
 | 6. Presentación/repro | 0.5 día | README, slides, guía, evidencia | Reproducción desde limpio; 10–15 slides; sin credenciales. |
 
-**Total:** ~5–6 días de trabajo efectivo. Si hay restricción de tiempo, el MVP es
-E0 + E2 + E3 + E4 + E6 + E7 (3 reps) y el análisis de w:1; E1/E5/E8/E9 quedan como
-extensión.
+**Total estimado original:** ~5–6 días de trabajo efectivo. La matriz Docker
+archivada completó E0–E9 con tres repeticiones; la matriz AWS sigue pendiente de
+evidencia. El MVP listado originalmente (E0, E2, E3, E4, E6, E7) ya no describe
+el alcance entregado.
 
 ---
 
@@ -895,7 +901,7 @@ extensión.
 | El documento `R` crece demasiado | Baja | Bajo | 250 entradas ≈ decenas de KB; límite 16 MB; documentar alternativa con colección `requests`. |
 | El worker del Sync queda bloqueado por un Store lento | Media | Medio | Deadline de reintentos, liberación en `finally`, cliente con timeout; escenario de quórum loss lo evidencia. |
 | Reintento del cliente crea un segundo `ACQUIRE` | Media | Alto | Caché `inflight/completed` en el nodo; re-adquisición solo tras `RELEASE`; tests. |
-| Kafka dev es un solo broker | Alta | Bajo | El TP3 local estudia fallas del Store, no de Kafka; documentar que el Sync local no es tolerante. AWS opcional con RF=3. |
+| Kafka dev es un solo broker | Alta | Bajo | El TP3 local estudia fallas del Store, no de Kafka; la topología AWS tiene 3 brokers, pero su matriz TP3 no está archivada. |
 | Memoria insuficiente | Baja | Medio | `--wiredTigerCacheSizeGB 0.25`, 5 clientes, 10 pedidos, runs secuenciales. |
 | El verificador TP2 asume un `ENTER` por pedido | Alta | Medio | Verificador TP3 propio: múltiples `ENTER` permitidos como reintentos, pero un solo efecto en `history`. |
 | Credenciales en el repo | Baja | Alto | MongoDB local sin auth; URI por env; `.gitignore` para datos/keys; revisión final. |
@@ -918,8 +924,9 @@ extensión.
    se necesitaría una colección de pedidos con índice único y transacción, o
    bucketing, además de auth/TLS.
 6. **Kafka local es un solo broker.** El Sync local no tolera la caída de Kafka;
-   las fallas estudiadas son del Store. La ejecución AWS con 3 brokers queda como
-   extensión opcional.
+   las fallas estudiadas son del Store. Hay tres brokers disponibles en la
+   topología AWS, pero la matriz TP3 en esas VMs aún no está respaldada por
+   evidencia archivada.
 7. **`w:majority` no es “todos”.** Tolera 1 de 3; con 2 caídos no hay mayoría y
    el sistema se bloquea a propósito.
 8. **La pérdida de w:1 puede no observarse en un run.** Se explica la ventana y
@@ -927,49 +934,45 @@ extensión.
 
 ---
 
-## 14. Criterios de aceptación (definition of done)
+## 14. Criterios de aceptación y estado
 
-- [ ] 5 clientes y 5 nodos Sync en todos los runs.
-- [ ] 3 mongod con datos, replica set `rs0`, 1 primario y 2 secundarios.
-- [ ] 50 pedidos/run (10 por cliente), `request_id` único y reenvíos con el mismo ID.
-- [ ] `COMMITTED` solo después de `w:majority` + `j:true` y entrada en `history`.
-- [ ] Dedup atómica: 0 `DUPLICATE_EFFECT` en todos los escenarios.
-- [ ] 3 repeticiones de E0–E7 como mínimo; E8/E9 si el tiempo lo permite.
-- [ ] F2.1, F2.2 y F2.3 ejecutados con primario y secundario cuando corresponda.
-- [ ] Snapshots antes de la falla, después de la elección y después de la
-      reintegración, para cada escenario.
-- [ ] Verificador clasifica cada pedido y compara confirmados vs historial.
-- [ ] Métricas de latencia, indisponibilidad, recuperación y convergencia.
-- [ ] Evidencia seleccionada en `tp3/evidencias/`.
-- [ ] README reproducible; sin credenciales; versiones fijadas.
-- [ ] Reporte y 10–15 slides; guía de 25 min.
-- [ ] Limitaciones de F1, host, Byzantine y linearizabilidad explicadas.
+- [x] 5 clientes y 5 nodos Sync en los runs archivados.
+- [x] 3 mongod con datos, replica set `rs0`, 1 primario y 2 secundarios.
+- [x] 50 pedidos/run (10 por cliente), `request_id` único y reenvíos con el mismo ID.
+- [x] `COMMITTED` solo después de `w:majority` + `j:true` y entrada en `history`.
+- [x] Dedup atómica: 0 `DUPLICATE_EFFECT` en los runs archivados.
+- [x] 3 repeticiones de E0–E9 en Docker local.
+- [x] F2.1, F2.2 y F2.3 implementados y cubiertos en la matriz local.
+- [x] Snapshots, clasificador por pedido y métricas de latencia/recuperación.
+- [x] Evidencia local seleccionada en `tp3/evidencias/`.
+- [x] README, reporte y slides TP3 disponibles.
+- [x] Limitaciones de host, F1, fallas bizantinas y linearizabilidad documentadas.
+- [ ] Matriz E0–E9 en AWS con evidencia compacta en `tp3/evidencias/aws-vm/`.
 
----
-
-## 15. Decisiones que necesito que confirmes
-
-1. **Trilha:** ¿B1 MongoDB (recomendada) o A1 primario/backups propio?
-2. **Familia:** ¿F2 Store (recomendada) o F1 Sync?
-3. **Entorno:** ¿solo Docker local (recomendado) o también AWS con 3 VMs?
-4. **Idioma de los entregables:** ¿pt-BR (recomendado, como TP2) o español?
-5. **Alcance:** ¿MVP (E0, E2, E3, E4, E6, E7) o completo (E0–E9)?
-6. **w:1:** ¿incluir la demostración forzada con failpoints (E9) si funciona, o
-   solo la comparación observacional/análisis?
-7. **Cantidad de pedidos:** 10 por cliente (50/run, recomendado) o 20–50 para
-   más datos y runs más largos.
-
-Si se aprueba B1 + F2 + local + pt-BR + alcance completo, el siguiente paso es
-implementar la fase 0 (preflight del replica set) y la fase 1 (Store layer), sin
-tocar `tp2/`.
+Los checks se refieren a los entregables locales existentes. El último punto es
+pendiente y no debe inferirse a partir de que Prometheus/Grafana estén `UP`.
 
 ---
 
-## 16. Escalado de VMs (análisis opcional)
+## 15. Decisiones implementadas
 
-> Esta sección responde a la pregunta “¿se puede aumentar el número de VMs y cómo
-> afecta al proyecto?”. No cambia la recomendación base: **primero local, después
-> AWS opcional**.
+1. **Trilha:** B1 — MongoDB replica set.
+2. **Familia:** F2 — fallas del Cluster Store.
+3. **Entorno de pruebas archivadas:** Docker local; telemetría AWS verificada
+   por separado, sin matriz AWS confirmada.
+4. **Idioma de los entregables:** pt-BR.
+5. **Alcance:** escenarios completos E0–E9, tres repeticiones por escenario.
+6. **`w:1`:** comparación E1/E8 y pérdida forzada E9.
+7. **Carga:** 5 clientes × 10 pedidos = 50 pedidos por run.
+
+---
+
+## 16. Escalado de VMs (análisis de diseño)
+
+> Esta sección conserva el análisis de escalado original; no describe el
+> despliegue actual. El laboratorio AWS reutiliza las VMs de Kafka y co-localiza
+> un `mongod` en cada broker. Es una decisión de reutilización de recursos, no
+> una recomendación para producción ni una ejecución de la matriz ya acreditada.
 
 ### 16.1 “Aumentar VMs” puede significar cuatro cosas distintas
 
@@ -1063,8 +1066,10 @@ Si se elige la opción A (3 VMs para MongoDB):
 - **No** agregar brokers Kafka para TP3: el foco es el Store. El Sync ya funciona
   con 3 brokers (RF=3/ISR=2) y el TP2 ya demostró su tolerancia. Más brokers
   agregan latencia y costo sin mejorar el Store.
-- **No** poner MongoDB en las mismas VMs que Kafka: se acoplan los dominios de
-  falla y una caída de Kafka puede tumbar el quórum de MongoDB.
+- Para un despliegue aislado/producción, **evitar** MongoDB en las mismas VMs
+  que Kafka: se acoplan los dominios de falla. El laboratorio actual sí
+  co-localiza servicios para reutilizar las VMs existentes; esta limitación debe
+  tenerse presente al interpretar fallas.
 - **No** usar N=4: no aporta tolerancia extra.
 - **No** ejecutar solo en AWS: la reproducibilidad local debe quedar; el
   evaluador puede no tener credenciales. Local primero, AWS como evidencia
@@ -1072,50 +1077,39 @@ Si se elige la opción A (3 VMs para MongoDB):
 
 ### 16.6 Recomendación
 
-1. **Base:** mantener el plan local con 3 mongod en Docker; es la referencia
-   reproducible y la que se entrega.
-2. **Si hay tiempo/presupuesto:** agregar la opción A, **3 VMs con un mongod por
-   VM, N=3**. Es la mejora de mayor relación beneficio/costo: permite afirmar
-   tolerancia a la caída de una VM y fortalece el 25% de “familia de fallas” sin
-   cambiar el contrato ni la matriz de experimentos.
-3. **Solo si el profesor lo pide o se quiere demostrar 2 fallas:** opción B,
-   **5 VMs/N=5**, actualizando contrato a 3/5 y E7 a “detener 3”.
-4. **Opcional de observabilidad:** `mongodb_exporter` en las VMs y un dashboard
-   de réplica/elección/lag; no cambia la corrección, mejora la evidencia.
+1. **Evidencia reproducible:** mantener la matriz local con 3 mongod en Docker;
+   los 30 runs archivados son la referencia disponible.
+2. **Topología actual:** las VMs AWS existentes tienen Kafka+MongoDB en tres
+   nodos y un monitor. Se verificó la telemetría, pero falta ejecutar y archivar
+   la matriz AWS antes de atribuirle resultados.
+3. **Mejora de aislamiento:** si el objetivo es probar fallas de host, separar
+   MongoDB en 3 VMs propias con N=3; así se evitan dominios de falla compartidos.
+4. **Extensión N=5:** solo si se quiere demostrar tolerancia a dos fallas,
+   actualizando contrato a 3/5 y E7 a “detener 3”.
 
 ---
 
-## Apéndice A — Comandos previstos (borrador)
+## Apéndice A — Comandos actuales de reproducción local
 
 ```bash
-# 1. Levantar MongoDB (3 miembros, host network)
-cd tp3
-docker compose -f docker/docker-compose.mongo.yml up -d
-./scripts/up_mongo.sh          # espera, rs.initiate, settings, documento R
+# Ejecutar desde la raíz del repositorio
+python3 -m venv .venv
+.venv/bin/pip install -r tp3/requirements.txt
+docker compose -f tp3/docker/docker-compose.kafka-dev.yml up -d
+tp3/scripts/up_mongo.sh
+.venv/bin/python tp3/scripts/init_mongo.py
+.venv/bin/python -m pytest tp3/tests -q
 
-# 2. Preflight
-./scripts/probe_store.py       # topología, primario, secundario rechaza escritura
-python -m pytest -q tests/unit
-python -m pytest -q -m integration
+# Preflight, smoke y matriz E0–E9 (3 repeticiones)
+.venv/bin/python tp3/src/harness/run_experiment.py \
+  --scenario tp3/src/harness/scenarios/E0-baseline-majority.yaml --preflight
+tp3/scripts/run_scenario.sh dev-smoke 1
+tp3/scripts/run_matrix.sh
 
-# 3. Baseline
-python src/harness/run_experiment.py \
-  --scenario src/harness/scenarios/baseline-majority.yaml
-
-# 4. Laboratorio de fallas
-./scripts/run_lab.sh f2-1-primary-idle --repetitions 3
-./scripts/run_lab.sh f2-2-primary-inflight --repetitions 3
-./scripts/run_lab.sh f2-3b-primary-midwrite --repetitions 3
-./scripts/run_lab.sh quorum-loss --repetitions 3
-
-# 5. Verificación y agregación
-python src/harness/verify_run.py output/<escenario>/<run_id>
-python src/harness/aggregate.py --root output
-
-# 6. Demostración y limpieza
-./scripts/demo.sh
-./scripts/reset_mongo.sh
-docker compose -f docker/docker-compose.mongo.yml down -v
+# Resultados compactos y probe de idempotencia
+.venv/bin/python tp3/scripts/render_results.py
+.venv/bin/python tp3/scripts/package_evidence.py
+PYTHONPATH=tp3/src .venv/bin/python tp3/scripts/store_fault_probe.py
 ```
 
 ## Apéndice B — Mapeo a los criterios de evaluación
@@ -1125,7 +1119,7 @@ docker compose -f docker/docker-compose.mongo.yml down -v
 | Replicación y contrato (30%) | §3–§5, V3–V5, snapshots, comparación w:1/majority. |
 | Familia de fallas (25%) | §7–§8, E2–E7, hooks, análisis primario/secundario/quórum. |
 | Dominio de la tecnología (20%) | Elección, oplog, write/read concern, journal, driver, `NotWritablePrimary`, resultados desconocidos. |
-| Reproducibilidad y verificación (15%) | Scripts, Makefile, versiones, verificador, evidencia, sin credenciales. |
+| Reproducibilidad y verificación (15%) | Scripts, requirements fijados, verificador, evidencia y ausencia de credenciales. |
 | Presentación (10%) | 14–15 slides, guía de 25 min, demo y preguntas. |
 
 ## Apéndice C — Referencias a consultar durante la implementación

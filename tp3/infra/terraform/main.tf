@@ -66,7 +66,7 @@ resource "aws_security_group" "mongodb" {
   ingress {
     description = "MongoDB entre membros do replica set"
     from_port   = 27017
-    to_port   = 27017
+    to_port     = 27017
     protocol    = "tcp"
     self        = true
   }

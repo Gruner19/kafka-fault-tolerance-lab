@@ -1,19 +1,20 @@
 # Infraestrutura em VMs AWS — 3 mongod + 1 host de harness
 
-O caminho **executado e reproduzível** da entrega inclui duas formas de rodar a
-mesma topologia de 3 membros do `rs0`:
+Este guia descreve como executar o TP3 em duas topologias:
 
 1. **Docker local** (`tp3/scripts/up_mongo.sh` + `init_mongo.py`): matriz E0–E9
-   completa, sem depender de nuvem.
-2. **4 VMs EC2** (documentado abaixo): 3 VMs com `mongod` + `kafka` co-localizado
-   e uma 4ª VM (`monitor`) executando o harness (5 nós Sync, 5 clientes,
-   observador e verificador), Kafka do TP1 e monitoramento.
+   reproduzível, com evidência arquivada em `tp3/evidencias/`.
+2. **4 VMs EC2**: três VMs com `mongod` + Kafka co-localizados e uma VM
+   `monitor` para harness, Prometheus e Grafana.
 
-A matriz E0–E9 foi executada nas 4 VMs reutilizadas do TP1, com injeção de
-falhas real via SSH/systemd (`TP3_FAILURE_MODE=ssh`) e Store acessado pelas IPs
-privadas. O contrato permanece `w:"majority"`, `j:true`,
+Na verificação AWS reportada em 17/12/2026, Prometheus, Grafana, os exporters e
+os três membros MongoDB estavam acessíveis/saudáveis. A matriz E0–E9 via
+SSH/systemd **não está confirmada por evidência arquivada neste repositório**:
+`tp3/evidencias/aws-vm/` ainda não existe. Portanto, os comandos abaixo são o
+procedimento para executar e coletar essa matriz; não interprete os resultados
+Docker como execuções AWS. O contrato é `w:"majority"`, `j:true`,
 `readConcern:"majority"`, `readPreference:"primary"` e N=3 (maioria 2). Nenhuma
-credencial, chave privada ou inventário com IPs reais é versionado.
+credencial, chave privada ou inventário com IPs reais deve ser versionado.
 
 ## 1. Topologia das 4 VMs (reutilização das VMs do TP1)
 
@@ -22,29 +23,31 @@ credencial, chave privada ou inventário com IPs reais é versionado.
 | `kafka-1` | Kafka broker + `mongod` (`rs0`) | membro do replica set + broker B6 |
 | `kafka-2` | Kafka broker + `mongod` (`rs0`) | membro do replica set + broker B6 |
 | `kafka-3` | Kafka broker + `mongod` (`rs0`) | membro do replica set + broker B6 |
-| `monitor` | harness Python, Prometheus, Grafana, exporters | 5 nós Sync, 5 clientes, observador, verificador e agregação |
+| `monitor` | host destinado ao harness Python, Prometheus, Grafana, exporters | harness E0–E9 ainda sem runs AWS arquivados |
 
 Decisões de adaptação para reutilizar as VMs existentes:
 
-- **Co-localização**: cada `kafka-N` roda o broker Kafka do TP1 e um `mongod`
-  configurado pelo Ansible (`Replication.replSetName=rs0`,
+- **Co-localização**: a topologia existente tem o broker Kafka do TP1 e um
+  `mongod` por VM. O playbook Ansible configura o `mongod` com
+  (`Replication.replSetName=rs0`,
   `bindIp=127.0.0.1,<IP_PRIVADA>`, `Restart=no`, `TimeoutStopSec=1`,
   `enableTestCommands=1`). O `TimeoutStopSec=1` equivale ao `docker stop -t 1`
-  e evita que o `systemctl stop` leve ~15 s e deixe a carga terminar antes da
-  janela de falha de E7/E9. O cache do WiredTiger é reduzido no inventário
-  (`mongodb_cache_gb: 0.5`) para conviver com o broker Kafka em VMs de 4 GB.
-- **Rede privada**: o `monitor` alcança `mongod` em `<IP_PRIVADA>:27017` e os
-  brokers em `kafka-1..3:9092` (resolvidos em `/etc/hosts` do monitor). O
-  security group existente foi ampliado apenas com regras self-SG para TCP
-  `27017` e `9216`; SSH (22) e Kafka (9092/9093/9100) permanecem como no TP1.
-- **Falhas reais**: o harness no `monitor` roda com `TP3_MANAGE_MONGO=0`,
-  `TP3_FAILURE_MODE=ssh` e `TP3_SSH_USER=ubuntu`. Os comandos de falha
-  (`systemctl stop/kill/start mongod`) são executados via SSH nas IPs privadas
-  dos membros, usando **agent forwarding** (`ssh -A`), sem copiar a chave
-  privada para as VMs.
-- **MongoDB**: 8.0 instalado pelo Ansible; `monitor` não tem `mongod` nem
-  Docker, apenas o venv Python com as dependências fixadas em
-  `tp3/requirements.txt`.
+  e foi escolhido para que a janela de falha de E7/E9 não seja consumida pelo
+  desligamento gracioso. O inventário define cache WiredTiger
+  (`mongodb_cache_gb: 0.5`) para VMs de 4 GB.
+- **Rede privada**: o `monitor` precisa alcançar `mongod` em
+  `<IP_PRIVADA>:27017` e os brokers em `kafka-1..3:9092` (resolvidos em
+  `/etc/hosts`). Configure as regras self-SG para TCP `27017` e `9216`; mantenha
+  SSH (22) e Kafka (9092/9093/9100) restritos conforme a política do TP1.
+- **Falhas via SSH/systemd**: o modo implementado usa
+  `TP3_MANAGE_MONGO=0`, `TP3_FAILURE_MODE=ssh` e `TP3_SSH_USER=ubuntu`. Quando a
+  matriz for executada, os comandos `systemctl stop/kill/start mongod` serão
+  enviados às IPs privadas via SSH, preferencialmente com **agent forwarding**
+  (`ssh -A`) para não copiar a chave privada às VMs. Ainda não há logs dessas
+  ações em uma execução AWS arquivada.
+- **MongoDB**: o Ansible instala/configura MongoDB 8.0. A VM `monitor` é o host
+  destinado ao harness e atualmente hospeda Prometheus/Grafana e o exporter;
+  o harness remoto ainda não tem runs AWS arquivados.
 
 Os IPs privados e públicos das VMs ficam somente no inventário local
 `tp3/infra/ansible/inventories/hosts.yml` (ignorado pelo git). IPs públicos
@@ -127,9 +130,29 @@ git clone <url-do-repositorio> ~/SIS_DISTRIBUIDOS
 # ou, se já existir um diretório de trabalho, copiar tp3/ via scp/rsync
 
 cd ~/SIS_DISTRIBUIDOS
+test -f tp3/requirements.txt || {
+  echo "Esta cópia não contém tp3/; use uma revisão que inclua TP3." >&2
+  exit 1
+}
 python3 -m venv .venv
 .venv/bin/pip install -r tp3/requirements.txt
 .venv/bin/python -m pytest tp3/tests -q
+```
+
+Se a branch clonada não contiver `tp3/`, crie um arquivo apenas com a pasta
+versionada no checkout que contém o código e transfira-o para `monitor`:
+
+```bash
+# No checkout que contém TP3:
+git archive --format=tar HEAD tp3 | gzip > /tmp/tp3-source.tar.gz
+MONITOR_PUBLIC_IP="<IP_PUBLICO_MONITOR>"
+scp /tmp/tp3-source.tar.gz \
+  "ubuntu@${MONITOR_PUBLIC_IP}:~/tp3-source.tar.gz"
+
+# Na VM monitor:
+mkdir -p ~/SIS_DISTRIBUIDOS
+tar -xzf ~/tp3-source.tar.gz -C ~/SIS_DISTRIBUIDOS
+test -f ~/SIS_DISTRIBUIDOS/tp3/requirements.txt
 ```
 
 No monitor, garanta a resolução dos brokers Kafka do TP1 (exemplo em
@@ -159,7 +182,8 @@ export TP3_OUT="$HOME/tp3-aws/output-aws"
 A partir da máquina local, conecte ao monitor com encaminhamento de agente:
 
 ```bash
-ssh -A ubuntu@<IP_PUBLICO_MONITOR>
+MONITOR_PUBLIC_IP="<IP_PUBLICO_MONITOR>"
+ssh -A "ubuntu@${MONITOR_PUBLIC_IP}"
 ```
 
 O `FailureController` usa `ssh -o BatchMode=yes -o StrictHostKeyChecking=accept-new`
@@ -183,7 +207,10 @@ cd ~/SIS_DISTRIBUIDOS
   --scenario tp3/src/harness/scenarios/E0-baseline-majority.yaml \
   --out "$TP3_OUT" --repetitions 1
 
-# Matriz completa E0–E9, 3 repetições + agregação
+# Execução curta da matriz completa, 1 repetição por cenário
+TP3_REPS=1 tp3/scripts/run_matrix.sh
+
+# Execução completa para coleta final, 3 repetições por cenário
 TP3_REPS=3 tp3/scripts/run_matrix.sh
 
 # Prova integrada de deduplicação/UNKNOWN apontando para o Store da AWS
@@ -200,13 +227,15 @@ O `run_matrix.sh` grava cada run em
 compacta para o repositório (sem sobrescrever a evidência Docker local):
 
 ```bash
-scp -r ubuntu@<IP_PUBLICO_MONITOR>:~/tp3-aws/output-aws /tmp/opencode/tp3-output-aws
+MONITOR_PUBLIC_IP="<IP_PUBLICO_MONITOR>"
+scp -r "ubuntu@${MONITOR_PUBLIC_IP}:~/tp3-aws/output-aws" \
+  /tmp/tp3-output-aws
 .venv/bin/python tp3/scripts/package_evidence.py \
-  --out /tmp/opencode/tp3-output-aws \
+  --out /tmp/tp3-output-aws \
   --dest tp3/evidencias/aws-vm
 ```
 
-Os comandos de falha executados pelo modo SSH são:
+Comandos que o modo SSH usa para injetar falhas:
 
 ```bash
 # E2/E5/E7: parar/pausar/retomar secundários
@@ -277,10 +306,53 @@ ser acompanhado por:
 - dashboard `tp3/monitoring/grafana/dashboards/tp3-store.json` (UID
   `tp3-store`).
 
-A evidência forte por run independe do monitoramento: `verification.json`,
-`summary.json`, `failures.jsonl`, snapshots e JSONL compactados em
-`tp3/evidencias/aws-vm/` (execução nas VMs) e `tp3/evidencias/` (Docker local).
-O caminho de monitoramento local já validado continua disponível em
+O exporter da aplicação em `monitor` deve usar um venv com `pymongo` e
+`prometheus-client`, inclusive quando iniciado pelo serviço `systemd`. O target
+`127.0.0.1:9219` é loopback **da VM monitor**; não é o loopback do laptop. A
+verificação reportada observou:
+
+- Prometheus pronto e Grafana com health `ok`;
+- `up{job="mongodb"}` = 1 para os três membros e
+  `up{job="tp3-store"}` = 1 (`instance="localhost:9219"`);
+- `tp3_store_up=1`, `tp3_store_counter=50`, `tp3_store_history=50` e
+  `tp3_store_member_health=1` para os três membros;
+- dashboard `tp3-store` com 15 painéis (versão 3) e datasource UID
+  `PBFA97CFB590B2093` saudável.
+
+O `mongodb_exporter` observado expõe `mongodb_up`; métricas detalhadas de
+operações/conexões/oplog não foram verificadas nesse exporter. Esses resultados
+demonstram o scrape e a saúde do monitoramento, não a execução do harness nem
+da matriz de falhas.
+
+Para repetir a verificação, execute na VM `monitor` (todos os endereços abaixo
+são loopback dessa VM):
+
+```bash
+curl -fsS http://127.0.0.1:9090/-/ready
+curl -fsS http://127.0.0.1:3000/api/health
+curl -fsSG --data-urlencode 'query=up{job=~"mongodb|tp3-store"}' \
+  http://127.0.0.1:9090/api/v1/query
+curl -fsS http://127.0.0.1:9219/metrics |
+  grep -E '^tp3_store_(up|counter|history|member_health)'
+```
+
+Para abrir Grafana, inicie o túnel **no laptop** com uma chave que exista nesse
+laptop (não na VM):
+
+```bash
+MONITOR_PUBLIC_IP="<IP_PUBLICO_MONITOR>"
+ssh -i "<CAMINHO_LOCAL_DA_CHAVE>" \
+  -L 3000:127.0.0.1:3000 "ubuntu@${MONITOR_PUBLIC_IP}" -N
+```
+
+Então acesse `http://127.0.0.1:3000`. Um caminho de chave inexistente no laptop
+causa `Identity file ... not accessible`; isso não indica falha do Grafana.
+
+A evidência forte de cada run deve ser coletada após executar a matriz:
+`verification.json`, `summary.json`, `failures.jsonl`, snapshots e logs
+compactados em `$TP3_OUT`. Só então empacote-a em
+`tp3/evidencias/aws-vm/`; hoje a evidência versionada em `tp3/evidencias/` é
+da execução Docker local. O monitoramento local continua disponível em
 `tp3/scripts/monitor_up.sh`.
 
 ## 9. Segurança e custos

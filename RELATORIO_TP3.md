@@ -15,10 +15,12 @@ cada pedido com uma atualização atômica idempotente, filtrada por
 `readConcern:"majority"` e `readPreference:"primary"`: com N=3, um pedido só é
 confirmado depois que 2 dos 3 membros têm a escrita.
 
-Foram executados **10 cenários × 3 repetições** (E0–E9), cobrindo os três
-momentos de F2 (repouso, em voo e propagação), perda de quórum e a comparação
+Foram executados no **Docker local** 10 cenários × 3 repetições (E0–E9),
+cobrindo os três momentos de F2 (repouso, em voo e propagação), perda de quórum e a comparação
 `w:majority` versus `w:1`. O verificador V1–V9 classificou cada pedido contra o
-histórico final de `R`. Os resultados mostram:
+histórico final de `R`. Os 30 `meta.json` registram o laptop como host,
+Kafka `localhost:9092` e MongoDB em `127.0.0.1`; o manifesto confirma 30/30
+verificações aprovadas. Os resultados mostram:
 
 - **0 efeitos duplicados** em todos os cenários;
 - **0 confirmados perdidos** com `w:majority`;
@@ -36,6 +38,16 @@ histórico final de `R`. Os resultados mostram:
   aplicado uma única vez;
 - indisponibilidade e recuperação mensuradas por cenário;
 - convergência dos três membros ao final de cada run.
+
+A infraestrutura de monitoramento AWS foi verificada separadamente: os três
+targets MongoDB e o target da aplicação estavam `UP`, e o endpoint da aplicação
+reportou `counter=50`, `history=50` e os três membros saudáveis. Isso não
+constitui evidência de que E0–E9 ou `store_fault_probe.py` tenham sido
+executados nas VMs. Não há `tp3/evidencias/aws-vm/` nesta cópia do repositório;
+por isso, as tabelas deste relatório são exclusivamente resultados Docker.
+
+Na validação deste checkout, `.venv/bin/python -m pytest tp3/tests -q` passou
+com 23 testes; esse resultado é separado dos 30 runs de cenários arquivados.
 
 <!-- RESUMO_NUMEROS:START -->
 - **30 runs**, **30/30 PASS** (10 cenários × 3 repetições).
@@ -68,7 +80,7 @@ um replica set".
 | 5 nós Sync | B6 + seção crítica | `capacity=1`; Store real |
 | Kafka 3.7.2 | log ordenado do B6 | 1 partição por run; RF=1 por cenário |
 | MongoDB 8.0 | fonte de verdade | 3 membros com dados; `rs0` |
-| 4 VMs EC2 (`us-east-2`) | execução real da topologia | 3 VMs com Kafka do TP1 + `mongod`; 1 VM `monitor` com o harness |
+| 4 VMs EC2 (`us-east-2`) | topologia existente e monitoramento observado | 3 VMs com Kafka do TP1 + `mongod`; 1 VM `monitor`; matriz AWS sem evidência arquivada |
 | Observador | exclusão mútua | `max_active`, `overlaps` |
 | Verificador | V1–V9 | compara logs e histórico de R |
 
@@ -102,36 +114,40 @@ atualizado do `find_one_and_update` com esse write concern. Timeout ou erro
 não são tratados como rejeição: o nó consulta `R` por `request_id` e, se não
 houver confirmação, devolve `UNKNOWN`; o cliente decide reenviar.
 
-### 2.5 Execução nas 4 VMs EC2
+### 2.5 Topologia AWS e estado observado
 
-Além da reprodução em Docker local, a matriz E0–E9 foi executada nas 4 VMs EC2
-já existentes do TP1, sem credenciais no repositório:
+A topologia existente reutiliza quatro VMs EC2 do TP1:
 
-- **3 VMs de dados (`kafka-1..3`)**: cada uma roda o broker Kafka do TP1 e um
-  `mongod` do `rs0` co-localizado (N=3, membros com dados, sem arbiter). O
-  Ansible instala MongoDB 8.0, configura
-  `replication.replSetName=rs0`, `bindIp=127.0.0.1,<IP_PRIVADA>`,
+- **3 VMs de dados (`kafka-1..3`)**: a topologia observada corresponde aos
+  brokers Kafka do TP1 e três membros MongoDB do `rs0` (N=3, sem arbiter). O
+  Ansible do projeto configura MongoDB 8.0, `replication.replSetName=rs0`,
+  `bindIp=127.0.0.1,<IP_PRIVADA>`,
   `enableTestCommands=1` (para o `failCommand` de E4), `Restart=no` (para que
   um membro morto permaneça caído), `TimeoutStopSec=1` (equivalente ao
   `docker stop -t 1`, para o `systemctl stop` não atrasar a janela de falha de
   E7/E9) e `mongodb_cache_gb=0.5` para dividir a VM de 4 GB com o Kafka.
-- **4ª VM (`monitor`)**: executa o harness Python 3.12 (5 nós Sync, 5 clientes,
-  observador e verificador), o Prometheus/Grafana do TP1 e o exporter da
-  aplicação; não roda `mongod` nem Docker. O Store é acessado pelas IPs
-  privadas dos 3 membros e o Kafka por `kafka-1:9092,kafka-2:9092,kafka-3:9092`.
-- **Falhas reais**: `TP3_FAILURE_MODE=ssh`, `TP3_MANAGE_MONGO=0`,
-  `TP3_SSH_USER=ubuntu` e agent forwarding (`ssh -A`), sem copiar a chave
-  privada. O controlador de falhas executa `systemctl stop/kill/start mongod`
-  nas VMs via SSH nas IPs privadas; cada ação fica registrada em
-  `failures.jsonl` com alvo, comando e código de retorno (exigido por V8).
-- **Rede/segurança**: o security group existente recebeu regras self-SG para
-  TCP `27017` e `9216`; SSH e Kafka permaneceram como no TP1. O cluster de
+- **4ª VM (`monitor`)**: executa Prometheus/Grafana do TP1 e o exporter da
+  aplicação; o endpoint e os três membros foram verificados por métricas. É o
+  host designado para executar o harness Python 3.12 (5 nós Sync, 5 clientes,
+  observador e verificador), mas a matriz AWS não está comprovada nesta cópia.
+  O Store é acessado por IPs privados e Kafka usa
+  `kafka-1:9092,kafka-2:9092,kafka-3:9092`.
+- **Modo de falhas documentado**: `TP3_FAILURE_MODE=ssh`,
+  `TP3_MANAGE_MONGO=0`, `TP3_SSH_USER=ubuntu` e agent forwarding (`ssh -A`).
+  O controlador pode executar `systemctl stop/kill/start mongod` via SSH e
+  registrar cada ação em `failures.jsonl`; não há esses logs de uma execução
+  AWS arquivados neste repositório.
+- **Rede/segurança**: a configuração do laboratório usa regras self-SG para
+  TCP `27017` e `9216`; SSH e Kafka seguem a configuração do TP1. O cluster de
   laboratório não usa autenticação de cliente, apenas restrição de rede.
 
-Os detalhes de preparação, inventário local (gitignored), preflight, execução
-da matriz no monitor e coleta de evidências estão em `tp3/infra/README.md`.
-Os mesmos cenários, sementes e verificador V1–V9 foram usados no Docker local e
-nas VMs; a diferença é o domínio de falha (VM inteira via systemd/SSH).
+Os detalhes de configuração e o procedimento de execução estão em
+`tp3/infra/README.md`. A verificação AWS reportada confirma a coleta de métricas
+do replica set e da aplicação, mas não confirma a execução do preflight, da
+matriz E0–E9 ou do probe remoto. Como os metadados arquivados identificam
+exclusivamente o host local e loopback, não se atribuem resultados experimentais
+às VMs. Para validar a matriz na infraestrutura real, execute os comandos do
+guia e colete os resultados em `tp3/evidencias/aws-vm/`.
 
 ## 3. Modelo de dados e deduplicação
 
@@ -202,9 +218,9 @@ Store.
 
 O `FailureController` roda em uma thread separada, espera um número mínimo de
 `COMMITTED`, tira um snapshot dos três membros e injeta a falha. As ações são
-registradas em `failures.jsonl` com timestamp. Em Docker local:
+registradas em `failures.jsonl` com timestamp. Implementação dos hooks:
 
-| Ação | Implementação Docker | Implementação SSH/systemd (VMs AWS) |
+| Ação | Docker local | SSH/systemd (VMs) |
 |---|---|---|
 | kill | `docker kill --signal=SIGKILL` | `sudo systemctl kill -s SIGKILL mongod` |
 | stop | `docker stop -t 1` | `sudo systemctl stop mongod` |
@@ -213,11 +229,12 @@ registradas em `failures.jsonl` com timestamp. Em Docker local:
 | unpause | `docker unpause` | `sudo systemctl kill -s SIGCONT mongod` |
 | failpoint | `configureFailPoint` (`failCommand`) | `configureFailPoint` via PyMongo `directConnection=true` no primário |
 
-Os containers **não** têm `restart: unless-stopped` e o `mongod` das VMs tem
-`Restart=no` no systemd; um kill deixa o membro caído até o `start` explícito,
-como em uma falha real. Na execução AWS, o `FailureController` mapeia os hosts
-do `TP3_STORE_URI` para as IPs privadas das VMs, usa o usuário `ubuntu` e o
-agente SSH encaminhado (`ssh -A`), sem chave privada copiada para o monitor.
+Os containers **não** têm `restart: unless-stopped` e o `mongod` das VMs é
+configurado com `Restart=no` no systemd; um kill deixa o membro caído até o
+`start` explícito. O modo SSH do `FailureController` mapeia os hosts do
+`TP3_STORE_URI` para IPs privadas e pode usar agent forwarding (`ssh -A`).
+Esses são mecanismos implementados/documentados; a execução da matriz AWS não
+está comprovada por uma evidência de run neste repositório.
 
 ### 4.3 Repetições e sementes
 
@@ -236,12 +253,11 @@ nós derivam sementes por SHA-256, então a carga é reproduzível e não depend
 
 ## 5. Resultados
 
-Os números completos por run da execução nas 4 VMs AWS estão em
-`tp3/evidencias/aws-vm/report.md` e `tp3/evidencias/aws-vm/aggregate.csv`
-(output completo ignorado pelo git em `tp3/output` no ambiente de execução); a
-tabela abaixo resume a mediana das 3 repetições por cenário nas VMs. A
-execução Docker local gerou 30/30 PASS com os mesmos invariantes e está em
-`tp3/evidencias/`.
+Os números abaixo resumem as três repetições por cenário da execução Docker
+local, arquivada em `tp3/evidencias/`. O `manifest.json` registra 30 runs em 10
+cenários, todos aprovados; os metadados apontam para Kafka `localhost:9092` e
+MongoDB `127.0.0.1`. Ainda não há relatório ou agregado de uma execução AWS
+arquivado neste repositório.
 
 <!-- TABELA_RESULTADOS:START -->
 | Cenário | Falha | WC | Runs/PASS | Confirmados | Disponibilidade | Indisp. (s) | Recup. (s) | Lat. med. (s) | p95 (s) | Reenvios cliente | Duplicados | Confirmados perdidos |
@@ -384,18 +400,20 @@ parciais. Ele produz `verification.json` com:
 - V8: ações de injeção registradas;
 - V9: `majority` sem perda; `w:1` pode perder; E9 exige perda.
 
-A classificação por `request_id` compara o histórico final de `R` com os logs
-dos clientes e do nó. As classes são `APPLIED_ONCE_CONFIRMED`,
+Na evidência Docker local, a classificação por `request_id` compara o histórico
+final de `R` com os logs dos clientes e do nó. As classes são `APPLIED_ONCE_CONFIRMED`,
 `APPLIED_ONCE_UNCONFIRMED`, `NOT_APPLIED`, `CONFIRMED_BUT_MISSING`,
 `DUPLICATE_EFFECT`, `UNKNOWN` e `UNEXPECTED_EFFECT`. A versão compacta e
 versionada de cada run (`verification.json`, `summary.json`, `failures.jsonl`,
 `logs.tar.gz`) e os agregados ficam em duas árvores:
 
-- `tp3/evidencias/aws-vm/`: execução nas 4 VMs AWS (30 runs, `aggregate.csv`,
-  `report.md`, `store_fault_probe.json` e `manifest.json`);
-- `tp3/evidencias/`: execução Docker local (30 runs e agregados).
+- `tp3/evidencias/`: execução Docker local (30 runs e agregados);
+- `tp3/evidencias/aws-vm/`: ainda não existe; a matriz AWS e o probe remoto
+  precisam ser executados e coletados antes de relatar resultados experimentais
+  das VMs.
 
-Nenhuma das duas depende de `tp3/output/`, que é ignorado pelo git.
+A evidência Docker versionada não depende de `tp3/output/`, que é ignorado pelo
+git.
 
 ## 8. Monitoramento
 
@@ -407,20 +425,20 @@ Além da evidência por run, o TP3 sobe:
   `tp3_store_*`;
 - dashboard provisionado `TP3 — Cluster Store MongoDB (F2)` (UID `tp3-store`).
 
-O dashboard mostra disponibilidade, contador/histórico de R, estado dos
-membros, lag, termo, trocas de primário, operações, conexões e oplog. Uma
-fotografia das consultas pode ser salva com `tp3/scripts/monitor_snapshot.sh`;
-a última fotografia versionada está em `tp3/evidencias/monitoring.md` e os 4
-targets do Prometheus ficaram `up`. O usuário `admin/admin` é apenas o padrão
-local de desenvolvimento do Grafana; não há credenciais reais ou segredos
-versionados no repositório.
+O dashboard exibe as séries disponíveis para disponibilidade e para o Store.
+Uma fotografia das consultas locais pode ser salva com
+`tp3/scripts/monitor_snapshot.sh`; `tp3/evidencias/monitoring.md` é um snapshot
+histórico local, não a telemetria atual da AWS.
 
-Na execução AWS, a VM `monitor` reutiliza o Prometheus/Grafana e o
-`kafka_exporter` do TP1; a regra self-SG `9216` está liberada para
-`mongodb_exporter` por VM e o exporter da aplicação (`tp3_store_*`, porta 9219)
-pode ser executado no monitor com `TP3_STORE_URI` apontando para o replica set.
-A evidência forte da matriz continua sendo a por run (JSONL, snapshots,
-`verification.json`), independente do monitoramento.
+Na verificação AWS reportada em 17/12/2026, Prometheus e Grafana estavam
+saudáveis; `up{job="mongodb"}` retornou 1 para os três membros e
+`up{job="tp3-store"}` retornou 1 para `localhost:9219`. O exporter da aplicação
+reportou `tp3_store_up=1`, `tp3_store_counter=50`, `tp3_store_history=50` e
+saúde 1 para cada membro. O `mongodb_exporter` observado expôs `mongodb_up`.
+O dashboard remoto `tp3-store` tinha 15 painéis (versão 3), e a datasource UID
+`PBFA97CFB590B2093` respondeu `OK`. Isso verifica o caminho de métricas, mas
+não substitui logs de harness, snapshots e `verification.json` de uma matriz
+AWS.
 
 ## 9. Reprodutibilidade
 
@@ -435,7 +453,8 @@ A matriz gera `tp3/output/<cenário>/<run_id>/` com logs, snapshots,
 `verification.json` e `summary.json`; o agregador gera `aggregate.csv` e
 `report.md`. As versões estão em `tp3/README.md` e em `meta.json` de cada run.
 
-Para repetir a execução nas 4 VMs AWS (reutilizando as VMs do TP1):
+Procedimento para executar a matriz nas 4 VMs AWS (ainda sem resultado
+arquivado nesta versão):
 
 ```bash
 # Controlador: inventário local (gitignored) com IPs público/privado
@@ -462,14 +481,16 @@ PYTHONPATH=tp3/src .venv/bin/python tp3/scripts/store_fault_probe.py \
 
 A infraestrutura de 4 VMs AWS (3 `mongod` + `monitor`) está em `tp3/infra/`,
 com Terraform/Ansible para provisionamento do zero e guia de reutilização das
-VMs do TP1; ela não contém credenciais. A execução nas VMs gerou 30/30 PASS e
-evidência compacta em `tp3/evidencias/aws-vm/`.
+VMs do TP1; ela não contém credenciais. Para afirmar resultados experimentais
+AWS, execute o procedimento acima, valide todos os runs e adicione a evidência
+compacta em `tp3/evidencias/aws-vm/`.
 
 ## 10. Limitações
 
 - N=3; não cobre a perda de dois membros com maioria (N=5).
-- No Docker local o Kafka tem 1 nó; nas VMs AWS foram usados os 3 brokers do
-  TP1, com tópico RF=1 por cenário (o TP2 já cobriu RF=3 no Cluster Sync).
+- No Docker local o Kafka tem 1 nó. A topologia AWS dispõe dos 3 brokers do
+  TP1; a matriz TP3 nessas VMs ainda não está arquivada (o TP2 já cobriu RF=3
+  no Cluster Sync).
 - `enableTestCommands=1` é exclusivo do laboratório.
 - Os mongod usam cache de 0.25 GB no host local e 0.5 GB nas VMs
   co-localizadas com o Kafka.

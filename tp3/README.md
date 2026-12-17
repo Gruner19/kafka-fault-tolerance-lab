@@ -12,11 +12,14 @@ efetivamente aplicados.
   `readPreference:"primary"`; com N=3 a confirmação exige **2 de 3** membros.
 - **Deduplicação:** atômica no caminho de atualização de `R`, por
   `request_id = (client_id, secuencia)`.
-- **Evidência executada:** 10 cenários × 3 repetições no Docker local e nas
-  **4 VMs EC2** (3 VMs com `mongod` + Kafka do TP1 e a VM `monitor` com o
-  harness). Os números das tabelas correspondem à execução nas VMs; a evidência
-  compacta está em `tp3/evidencias/aws-vm/` e a reprodução local em
-  `tp3/evidencias/`.
+- **Evidência da matriz:** 10 cenários × 3 repetições no Docker local,
+  arquivadas em `tp3/evidencias/` (30/30 PASS). O `meta.json` registra
+  `localhost:9092` e MongoDB em `127.0.0.1`; estes números não são resultados
+  de uma execução AWS.
+- **Estado AWS:** Prometheus, Grafana, os exporters e o dashboard foram
+  verificados na VM `monitor`; a matriz E0–E9 ainda não tem evidência AWS
+  arquivada neste repositório. A ausência de `tp3/evidencias/aws-vm/` é
+  intencional até que os runs sejam executados e coletados.
 - **Infra das VMs:** `tp3/infra/` (Terraform + Ansible + guia de reutilização
   das VMs do TP1); a injeção de falhas via SSH/systemd usa
   `TP3_FAILURE_MODE=ssh`.
@@ -112,7 +115,7 @@ tp3/
 ├── infra/                            # Terraform + Ansible das VMs AWS
 ├── scripts/                          # up/down/reset/init/probe/run/monitor
 ├── tests/                            # unitários
-├── evidencias/                       # compacto Docker local + aws-vm/
+├── evidencias/                       # execuções Docker locais + snapshot histórico
 └── output/                           # evidência gerada (ignorada no git)
 ```
 
@@ -280,47 +283,61 @@ Métricas principais do exporter da aplicação:
 | `tp3_store_member_lag_seconds{member}` | lag em relação ao primário |
 | `tp3_store_errors_total` | coletas sem `R` legível |
 
-O `mongodb_exporter` complementa com `mongodb_ss_opcounters`,
-`mongodb_ss_connections`, `mongodb_ss_oplog_latestOptime`, `mongodb_rs_term`,
-entre outras. O dashboard tem painéis de disponibilidade, contador/histórico de
-`R`, estado dos membros, lag, operações, conexões e oplog.
+Na verificação AWS reportada em 17/12/2026, Prometheus e Grafana estavam ativos,
+os três targets `mongodb` e o target `tp3-store` estavam `UP`, e o endpoint da
+aplicação retornou `tp3_store_up=1`, `tp3_store_counter=50`,
+`tp3_store_history=50` e saúde `1` para os três membros. O `mongodb_exporter`
+observado expôs `mongodb_up`; o dashboard acompanha isso com
+`up{job="mongodb"}` para mostrar conexão e disponibilidade do scrape por membro.
+O dashboard remoto `tp3-store` tinha 15 painéis (versão 3) e a datasource
+Prometheus UID `PBFA97CFB590B2093` estava saudável. Esses dados comprovam a
+verificação de monitoramento, não a execução da matriz E0–E9 nas VMs.
 
-## 11. Infraestrutura em 4 VMs AWS (executada)
+A fotografia versionada em `tp3/evidencias/monitoring.md` é um snapshot local
+histórico e não representa o estado AWS observado em 17/12/2026. Não a
+sobrescreva como se fosse evidência da VM.
 
-A matriz também foi executada nas **4 VMs EC2 existentes do usuário** (VPC
-`us-east-2`), reutilizando a infraestrutura do TP1:
+## 11. Infraestrutura e verificação em 4 VMs AWS
+
+A topologia existente reutiliza as **4 VMs EC2** do TP1:
 
 - `kafka-1`, `kafka-2` e `kafka-3`: broker Kafka do TP1 + `mongod` do `rs0`
   co-localizado (um membro por VM, N=3, `mongodb_cache_gb=0.5` para dividir a
   VM de 4 GB com o Kafka);
-- `monitor`: VM de 8 GB sem `mongod`/Docker, executando o harness Python 3.12
-  (5 nós Sync, 5 clientes, observador, verificador), com Prometheus/Grafana do
-  TP1 e o exporter da aplicação;
+- `monitor`: VM de 8 GB sem `mongod`/Docker, designada para o harness Python
+  3.12 (5 nós Sync, 5 clientes, observador, verificador), com Prometheus/Grafana
+  do TP1 e exporter da aplicação; a execução da matriz nessa VM não está
+  comprovada pela evidência disponível;
 - Store acessado por IPs privadas
   (`mongodb://<priv1>:27017,<priv2>:27017,<priv3>:27017/?replicaSet=rs0`) e
   Kafka via `kafka-1:9092,kafka-2:9092,kafka-3:9092`;
-- falhas injetadas via SSH + `systemctl` nas VMs (`TP3_FAILURE_MODE=ssh`,
+- harness configurado para injetar falhas via SSH + `systemctl` nas VMs
+  (`TP3_FAILURE_MODE=ssh`,
   `TP3_MANAGE_MONGO=0`, `TP3_SSH_USER=ubuntu`, agent forwarding `ssh -A` sem
   copiar a chave privada), incluindo `enableTestCommands=1` para o
   `failCommand` de E4, `Restart=no` para manter o membro caído e
-  `TimeoutStopSec=1` para o `stop` não atrasar a janela de E7/E9;
+  `TimeoutStopSec=1` para o `stop` não atrasar a janela de E7/E9; esses hooks
+  ainda não foram comprovados por runs AWS arquivados;
 - security group com regras self-SG para `27017` e `9216`; SSH/Kafka mantidos
   como no TP1; nenhuma credencial ou chave é versionada.
 
-O contrato, os cenários e o verificador são exatamente os mesmos do Docker
-local; muda o domínio de falha (VM inteira, SSH/systemd real). O passo a passo
-de preparação, execução e coleta está em `tp3/infra/README.md`, e o harness
-também aceita VMs locais via `TP3_FAILURE_MODE=ssh`. A evidência compacta da
-execução nas VMs está em `tp3/evidencias/aws-vm/` (30 runs + agregados +
-manifesto); a execução Docker local permanece em `tp3/evidencias/`.
+Prometheus/Grafana, os exporters e os três membros MongoDB foram observados
+saudáveis no monitor. Isso não comprova que o harness executou as falhas via
+SSH/systemd. Nesta cópia do repositório não há `tp3/evidencias/aws-vm/`; portanto
+a matriz AWS e o probe remoto ficam **pendentes de execução/coleta**. O passo a
+passo está em `tp3/infra/README.md`; o harness também aceita VMs alcançáveis via
+`TP3_FAILURE_MODE=ssh`.
 
 ## 12. Resultados
 
-Os números abaixo são da **execução nas 4 VMs AWS** (3 repetições por
-cenário), coletados em `tp3/evidencias/aws-vm/aggregate.csv` e
-`tp3/evidencias/aws-vm/report.md`. A execução Docker local, reproduzível sem
-nuvem, também terminou 30/30 PASS com os mesmos invariantes (evidência em
-`tp3/evidencias/`).
+Os números abaixo são da **execução Docker local** (3 repetições por cenário),
+coletados e versionados em `tp3/evidencias/`. Os 30 `meta.json` registram o
+host do laptop, Kafka `localhost:9092` e MongoDB em `127.0.0.1`; o manifesto
+confirma 30/30 verificações aprovadas. A telemetria AWS está descrita na seção
+10 e não deve ser confundida com esses resultados.
+
+Na validação deste checkout, `.venv/bin/python -m pytest tp3/tests -q`
+também passou com 23 testes.
 
 <!-- RESULTADOS:START -->
 | Cenário | Falha | WC | Runs/PASS | Confirmados | Disponibilidade | Indisp. (s) | Recup. (s) | Lat. med. (s) | p95 (s) | Reenvios cliente | Duplicados | Confirmados perdidos |
@@ -399,13 +416,13 @@ de ponta a ponta nos logs do cliente, do nó e do Store.
 | Configuração do replica set | `tp3/docker/docker-compose.mongo.yml`, `tp3/scripts/init_mongo.py` |
 | Scripts de carga e falhas | `tp3/scripts/`, `tp3/src/harness/failure_controller.py`, `scenarios/` |
 | Hooks de falha | `tp3/src/store/hooks.py`, `failure_controller.py` |
-| Logs e snapshots | `tp3/output/<cenário>/<run_id>/` (completo) e `tp3/evidencias/` (Docker) / `tp3/evidencias/aws-vm/` (VMs AWS) (compacto, versionado) |
+| Logs e snapshots | `tp3/output/<cenário>/<run_id>/` (completo) e `tp3/evidencias/` (execuções Docker locais, compacto e versionado) |
 | Verificador | `tp3/src/harness/verify_run.py` |
 | Agregador | `tp3/src/harness/aggregate.py` |
 | Prova de dedup/UNKNOWN | `tp3/scripts/store_fault_probe.py` |
 | Monitoramento | `tp3/monitoring/`, `tp3/src/monitoring/store_exporter.py` |
 | Infra 4 VMs AWS (3 mongod + monitor) | `tp3/infra/` |
-| Relatório | `RELATORIO_TP3.md`, `tp3/evidencias/aws-vm/report.md`, `tp3/output/report.md` |
+| Relatório | `RELATORIO_TP3.md`, `tp3/evidencias/report.md`, `tp3/output/report.md` (gerado localmente) |
 | Slides | `tp3/slides/TP3_APRESENTACAO.md` |
 
 ## 15. Solução de problemas

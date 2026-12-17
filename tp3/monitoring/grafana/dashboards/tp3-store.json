@@ -1,4 +1,5 @@
 {
+  "id": null,
   "uid": "tp3-store",
   "title": "TP3 — Cluster Store MongoDB (F2)",
   "description": "Store replicado (3 membros), deduplicação de R, eleições e indisponibilidade.",
@@ -10,7 +11,7 @@
   ],
   "timezone": "browser",
   "schemaVersion": 39,
-  "version": 1,
+  "version": 6,
   "refresh": "5s",
   "time": {
     "from": "now-15m",
@@ -21,17 +22,43 @@
   "templating": {
     "list": [
       {
+        "name": "DS",
+        "label": "Datasource",
+        "type": "datasource",
+        "query": "prometheus",
+        "current": {},
+        "hide": 0,
+        "refresh": 1,
+        "options": [],
+        "regex": ""
+      },
+      {
+        "name": "job",
+        "label": "Job",
+        "type": "textbox",
+        "query": "tp3-store",
+        "current": {
+          "text": "tp3-store",
+          "value": "tp3-store"
+        },
+        "options": [
+          {
+            "selected": true,
+            "text": "tp3-store",
+            "value": "tp3-store"
+          }
+        ]
+      },
+      {
         "name": "member",
         "label": "Membro",
         "type": "query",
         "datasource": {
           "type": "prometheus",
-          "uid": "prometheus"
+          "uid": "${DS}"
         },
-        "query": {
-          "query": "label_values(tp3_store_member_state, member)",
-          "refId": "A"
-        },
+        "query": "label_values(tp3_store_member_state, member)",
+        "definition": "label_values(tp3_store_member_state, member)",
         "includeAll": true,
         "multi": true,
         "allValue": ".*",
@@ -39,7 +66,10 @@
           "text": "All",
           "value": "$__all"
         },
-        "refresh": 2
+        "refresh": 2,
+        "sort": 1,
+        "regex": "",
+        "options": []
       }
     ]
   },
@@ -50,11 +80,11 @@
       "title": "Store UP",
       "datasource": {
         "type": "prometheus",
-        "uid": "prometheus"
+        "uid": "${DS}"
       },
       "gridPos": {
         "h": 4,
-        "w": 4,
+        "w": 3,
         "x": 0,
         "y": 0
       },
@@ -65,37 +95,27 @@
           "legendFormat": "Store UP",
           "datasource": {
             "type": "prometheus",
-            "uid": "prometheus"
+            "uid": "${DS}"
           }
         }
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "short",
+          "unit": "none",
           "decimals": 0,
-          "color": {
-            "mode": "thresholds"
-          },
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "text",
-                "value": null
-              }
-            ]
-          },
           "mappings": [
             {
               "type": "value",
               "options": {
                 "0": {
                   "text": "DOWN",
-                  "color": "red"
+                  "color": "red",
+                  "index": 0
                 },
                 "1": {
                   "text": "UP",
-                  "color": "green"
+                  "color": "green",
+                  "index": 1
                 }
               }
             }
@@ -120,15 +140,78 @@
     {
       "id": 2,
       "type": "stat",
-      "title": "Primário gravável",
+      "title": "Membros UP",
       "datasource": {
         "type": "prometheus",
-        "uid": "prometheus"
+        "uid": "${DS}"
       },
       "gridPos": {
         "h": 4,
-        "w": 4,
-        "x": 4,
+        "w": 3,
+        "x": 3,
+        "y": 0
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(tp3_store_member_health)",
+          "legendFormat": "Membros UP",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS}"
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "decimals": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 2
+              },
+              {
+                "color": "green",
+                "value": 3
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "textMode": "auto"
+      }
+    },
+    {
+      "id": 3,
+      "type": "stat",
+      "title": "Primário gravável",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${DS}"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 3,
+        "x": 6,
         "y": 0
       },
       "targets": [
@@ -138,37 +221,27 @@
           "legendFormat": "Primário gravável",
           "datasource": {
             "type": "prometheus",
-            "uid": "prometheus"
+            "uid": "${DS}"
           }
         }
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "short",
+          "unit": "none",
           "decimals": 0,
-          "color": {
-            "mode": "thresholds"
-          },
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "text",
-                "value": null
-              }
-            ]
-          },
           "mappings": [
             {
               "type": "value",
               "options": {
                 "0": {
-                  "text": "SEM",
-                  "color": "red"
+                  "text": "Não",
+                  "color": "red",
+                  "index": 0
                 },
                 "1": {
-                  "text": "SIM",
-                  "color": "green"
+                  "text": "Sim",
+                  "color": "green",
+                  "index": 1
                 }
               }
             }
@@ -191,17 +264,17 @@
       }
     },
     {
-      "id": 3,
+      "id": 4,
       "type": "stat",
       "title": "Pedidos em R",
       "datasource": {
         "type": "prometheus",
-        "uid": "prometheus"
+        "uid": "${DS}"
       },
       "gridPos": {
         "h": 4,
-        "w": 4,
-        "x": 8,
+        "w": 3,
+        "x": 9,
         "y": 0
       },
       "targets": [
@@ -211,92 +284,14 @@
           "legendFormat": "Pedidos em R",
           "datasource": {
             "type": "prometheus",
-            "uid": "prometheus"
+            "uid": "${DS}"
           }
         }
       ],
       "fieldConfig": {
         "defaults": {
           "unit": "none",
-          "decimals": 0,
-          "color": {
-            "mode": "thresholds"
-          },
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "red",
-                "value": null
-              },
-              {
-                "color": "green",
-                "value": 1
-              }
-            ]
-          }
-        },
-        "overrides": []
-      },
-      "options": {
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": "",
-          "values": false
-        },
-        "colorMode": "background",
-        "graphMode": "none",
-        "justifyMode": "auto",
-        "textMode": "auto"
-      }
-    },
-    {
-      "id": 4,
-      "type": "stat",
-      "title": "Histórico de R",
-      "datasource": {
-        "type": "prometheus",
-        "uid": "prometheus"
-      },
-      "gridPos": {
-        "h": 4,
-        "w": 4,
-        "x": 12,
-        "y": 0
-      },
-      "targets": [
-        {
-          "refId": "A",
-          "expr": "tp3_store_history",
-          "legendFormat": "Histórico de R",
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          }
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "none",
-          "decimals": 0,
-          "color": {
-            "mode": "thresholds"
-          },
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "red",
-                "value": null
-              },
-              {
-                "color": "green",
-                "value": 1
-              }
-            ]
-          }
+          "decimals": 0
         },
         "overrides": []
       },
@@ -317,48 +312,32 @@
     {
       "id": 5,
       "type": "stat",
-      "title": "Termo de replicação",
+      "title": "Histórico de R",
       "datasource": {
         "type": "prometheus",
-        "uid": "prometheus"
+        "uid": "${DS}"
       },
       "gridPos": {
         "h": 4,
-        "w": 4,
-        "x": 16,
+        "w": 3,
+        "x": 12,
         "y": 0
       },
       "targets": [
         {
           "refId": "A",
-          "expr": "tp3_store_repl_term",
-          "legendFormat": "Termo de replicação",
+          "expr": "tp3_store_history",
+          "legendFormat": "Histórico de R",
           "datasource": {
             "type": "prometheus",
-            "uid": "prometheus"
+            "uid": "${DS}"
           }
         }
       ],
       "fieldConfig": {
         "defaults": {
           "unit": "none",
-          "decimals": 0,
-          "color": {
-            "mode": "thresholds"
-          },
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "red",
-                "value": null
-              },
-              {
-                "color": "green",
-                "value": 1
-              }
-            ]
-          }
+          "decimals": 0
         },
         "overrides": []
       },
@@ -379,25 +358,71 @@
     {
       "id": 6,
       "type": "stat",
-      "title": "Trocas de primário",
+      "title": "Termo de replicação",
       "datasource": {
         "type": "prometheus",
-        "uid": "prometheus"
+        "uid": "${DS}"
       },
       "gridPos": {
         "h": 4,
-        "w": 4,
-        "x": 20,
+        "w": 3,
+        "x": 15,
         "y": 0
       },
       "targets": [
         {
           "refId": "A",
-          "expr": "tp3_store_primary_changes_total",
+          "expr": "tp3_store_repl_term",
+          "legendFormat": "Termo de replicação",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS}"
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "textMode": "auto"
+      }
+    },
+    {
+      "id": 7,
+      "type": "stat",
+      "title": "Trocas de primário (5m)",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${DS}"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 3,
+        "x": 18,
+        "y": 0
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "increase(tp3_store_primary_changes_total[5m]) or on() vector(0)",
           "legendFormat": "Trocas de primário",
           "datasource": {
             "type": "prometheus",
-            "uid": "prometheus"
+            "uid": "${DS}"
           }
         }
       ],
@@ -405,18 +430,78 @@
         "defaults": {
           "unit": "none",
           "decimals": 0,
-          "color": {
-            "mode": "thresholds"
-          },
           "thresholds": {
             "mode": "absolute",
             "steps": [
               {
-                "color": "red",
+                "color": "green",
                 "value": null
               },
               {
+                "color": "orange",
+                "value": 1
+              },
+              {
+                "color": "red",
+                "value": 3
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "textMode": "auto"
+      }
+    },
+    {
+      "id": 8,
+      "type": "stat",
+      "title": "Erros do exporter",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${DS}"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 3,
+        "x": 21,
+        "y": 0
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "tp3_store_errors_total or on() vector(0)",
+          "legendFormat": "Erros",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS}"
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "decimals": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
                 "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
                 "value": 1
               }
             ]
@@ -439,12 +524,12 @@
       }
     },
     {
-      "id": 7,
+      "id": 9,
       "type": "timeseries",
       "title": "R: contador e histórico",
       "datasource": {
         "type": "prometheus",
-        "uid": "prometheus"
+        "uid": "${DS}"
       },
       "gridPos": {
         "h": 8,
@@ -459,7 +544,7 @@
           "legendFormat": "counter",
           "datasource": {
             "type": "prometheus",
-            "uid": "prometheus"
+            "uid": "${DS}"
           }
         },
         {
@@ -468,151 +553,13 @@
           "legendFormat": "history",
           "datasource": {
             "type": "prometheus",
-            "uid": "prometheus"
+            "uid": "${DS}"
           }
         }
       ],
       "fieldConfig": {
         "defaults": {
           "unit": "short",
-          "custom": {
-            "drawStyle": "line",
-            "lineInterpolation": "linear",
-            "lineWidth": 2,
-            "fillOpacity": 10,
-            "showPoints": "never",
-            "spanNulls": true
-          }
-        },
-        "overrides": []
-      },
-      "options": {
-        "legend": {
-          "displayMode": "list",
-          "placement": "bottom",
-          "showLegend": true
-        },
-        "tooltip": {
-          "mode": "multi",
-          "sort": "none"
-        }
-      }
-    },
-    {
-      "id": 8,
-      "type": "state-timeline",
-      "title": "Estado dos membros",
-      "datasource": {
-        "type": "prometheus",
-        "uid": "prometheus"
-      },
-      "gridPos": {
-        "h": 8,
-        "w": 12,
-        "x": 12,
-        "y": 4
-      },
-      "targets": [
-        {
-          "refId": "A",
-          "expr": "tp3_store_member_state",
-          "legendFormat": "{{member}}",
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          }
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "short",
-          "mappings": [
-            {
-              "type": "value",
-              "options": {
-                "0": {
-                  "text": "STARTUP",
-                  "color": "gray"
-                },
-                "1": {
-                  "text": "PRIMARY",
-                  "color": "green"
-                },
-                "2": {
-                  "text": "SECONDARY",
-                  "color": "blue"
-                },
-                "3": {
-                  "text": "RECOVERING",
-                  "color": "orange"
-                },
-                "5": {
-                  "text": "STARTUP2",
-                  "color": "purple"
-                },
-                "6": {
-                  "text": "UNKNOWN",
-                  "color": "dark-gray"
-                },
-                "8": {
-                  "text": "DOWN",
-                  "color": "red"
-                },
-                "9": {
-                  "text": "ROLLBACK",
-                  "color": "dark-red"
-                }
-              }
-            }
-          ],
-          "custom": {
-            "lineWidth": 1,
-            "fillOpacity": 80,
-            "spanNulls": true
-          }
-        },
-        "overrides": []
-      },
-      "options": {
-        "legend": {
-          "displayMode": "list",
-          "placement": "bottom",
-          "showLegend": true
-        },
-        "tooltip": {
-          "mode": "single",
-          "sort": "none"
-        }
-      }
-    },
-    {
-      "id": 9,
-      "type": "timeseries",
-      "title": "Lag de replicação por membro",
-      "datasource": {
-        "type": "prometheus",
-        "uid": "prometheus"
-      },
-      "gridPos": {
-        "h": 8,
-        "w": 12,
-        "x": 0,
-        "y": 12
-      },
-      "targets": [
-        {
-          "refId": "A",
-          "expr": "tp3_store_member_lag_seconds",
-          "legendFormat": "{{member}}",
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          }
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "s",
           "custom": {
             "drawStyle": "line",
             "lineInterpolation": "linear",
@@ -638,77 +585,98 @@
     },
     {
       "id": 10,
-      "type": "timeseries",
-      "title": "Operações do MongoDB (por membro)",
+      "type": "stat",
+      "title": "Estado dos membros",
       "datasource": {
         "type": "prometheus",
-        "uid": "prometheus"
+        "uid": "${DS}"
       },
       "gridPos": {
         "h": 8,
         "w": 12,
         "x": 12,
-        "y": 12
+        "y": 4
       },
       "targets": [
         {
           "refId": "A",
-          "expr": "sum by (member, legacy_op_type) (rate(mongodb_ss_opcounters{legacy_op_type=~\"query|command|insert|update|delete\"}[1m]))",
-          "legendFormat": "{{member}} {{legacy_op_type}}",
+          "expr": "tp3_store_member_state{member=~\"$member\"}",
+          "legendFormat": "{{member}}",
           "datasource": {
             "type": "prometheus",
-            "uid": "prometheus"
+            "uid": "${DS}"
           }
         }
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "ops",
-          "custom": {
-            "drawStyle": "line",
-            "lineInterpolation": "linear",
-            "lineWidth": 2,
-            "fillOpacity": 10,
-            "showPoints": "never",
-            "spanNulls": true
-          }
+          "unit": "short",
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "text": "DOWN",
+                  "color": "red",
+                  "index": 0
+                },
+                "1": {
+                  "text": "PRIMARY",
+                  "color": "green",
+                  "index": 1
+                },
+                "2": {
+                  "text": "SECONDARY",
+                  "color": "blue",
+                  "index": 2
+                },
+                "8": {
+                  "text": "DOWN",
+                  "color": "red",
+                  "index": 3
+                }
+              }
+            }
+          ]
         },
         "overrides": []
       },
       "options": {
-        "legend": {
-          "displayMode": "list",
-          "placement": "bottom",
-          "showLegend": true
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
         },
-        "tooltip": {
-          "mode": "multi",
-          "sort": "none"
-        }
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "textMode": "value_and_name"
       }
     },
     {
       "id": 11,
       "type": "timeseries",
-      "title": "Conexões ativas",
+      "title": "Saúde dos membros",
       "datasource": {
         "type": "prometheus",
-        "uid": "prometheus"
+        "uid": "${DS}"
       },
       "gridPos": {
         "h": 8,
         "w": 12,
         "x": 0,
-        "y": 20
+        "y": 12
       },
       "targets": [
         {
           "refId": "A",
-          "expr": "mongodb_ss_connections{conn_type=\"current\"}",
+          "expr": "tp3_store_member_health{member=~\"$member\"}",
           "legendFormat": "{{member}}",
           "datasource": {
             "type": "prometheus",
-            "uid": "prometheus"
+            "uid": "${DS}"
           }
         }
       ],
@@ -741,31 +709,31 @@
     {
       "id": 12,
       "type": "timeseries",
-      "title": "Oplog: latestOptime",
+      "title": "Membro é primário",
       "datasource": {
         "type": "prometheus",
-        "uid": "prometheus"
+        "uid": "${DS}"
       },
       "gridPos": {
         "h": 8,
         "w": 12,
         "x": 12,
-        "y": 20
+        "y": 12
       },
       "targets": [
         {
           "refId": "A",
-          "expr": "mongodb_ss_oplog_latestOptime",
+          "expr": "tp3_store_member_is_primary{member=~\"$member\"}",
           "legendFormat": "{{member}}",
           "datasource": {
             "type": "prometheus",
-            "uid": "prometheus"
+            "uid": "${DS}"
           }
         }
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "s",
+          "unit": "short",
           "custom": {
             "drawStyle": "line",
             "lineInterpolation": "linear",
@@ -792,34 +760,25 @@
     {
       "id": 13,
       "type": "timeseries",
-      "title": "Custo do exporter",
+      "title": "Lag de replicação por membro",
       "datasource": {
         "type": "prometheus",
-        "uid": "prometheus"
+        "uid": "${DS}"
       },
       "gridPos": {
-        "h": 7,
+        "h": 8,
         "w": 12,
         "x": 0,
-        "y": 28
+        "y": 20
       },
       "targets": [
         {
           "refId": "A",
-          "expr": "tp3_store_scrape_duration_seconds",
-          "legendFormat": "scrape",
+          "expr": "tp3_store_member_lag_seconds{member=~\"$member\"}",
+          "legendFormat": "{{member}}",
           "datasource": {
             "type": "prometheus",
-            "uid": "prometheus"
-          }
-        },
-        {
-          "refId": "B",
-          "expr": "tp3_store_errors_total",
-          "legendFormat": "erros",
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
+            "uid": "${DS}"
           }
         }
       ],
@@ -852,31 +811,91 @@
     {
       "id": 14,
       "type": "timeseries",
-      "title": "Saúde dos membros",
+      "title": "Custo do exporter (duração do scrape)",
       "datasource": {
         "type": "prometheus",
-        "uid": "prometheus"
+        "uid": "${DS}"
       },
       "gridPos": {
-        "h": 7,
+        "h": 8,
         "w": 12,
         "x": 12,
-        "y": 28
+        "y": 20
       },
       "targets": [
         {
           "refId": "A",
-          "expr": "tp3_store_member_health",
-          "legendFormat": "{{member}}",
+          "expr": "scrape_duration_seconds{job=~\"$job\"}",
+          "legendFormat": "{{instance}}",
           "datasource": {
             "type": "prometheus",
-            "uid": "prometheus"
+            "uid": "${DS}"
           }
         }
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "short",
+          "unit": "s",
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "linear",
+            "lineWidth": 2,
+            "fillOpacity": 10,
+            "showPoints": "never",
+            "spanNulls": true
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      }
+    },
+    {
+      "id": 15,
+      "type": "timeseries",
+      "title": "Disponibilidade MongoDB (scrape e conexão)",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${DS}"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 28
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "up{job=\"mongodb\"}",
+          "legendFormat": "{{member}} scrape",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS}"
+          }
+        },
+        {
+          "refId": "B",
+          "expr": "mongodb_up",
+          "legendFormat": "{{member}} MongoDB",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS}"
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
           "custom": {
             "drawStyle": "line",
             "lineInterpolation": "linear",

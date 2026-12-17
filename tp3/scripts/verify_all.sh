@@ -9,6 +9,6 @@ OUT="${TP3_OUT:-$TP3/output}"
 
 for dir in "$OUT"/*/*/; do
   [[ -f "$dir/meta.json" ]] || continue
-  "$PY" "$TP3/src/harness/verify_run.py" "$dir" >/dev/null || true
+  "$PY" "$TP3/src/harness/verify_run.py" "$dir" >/dev/null
 done
 "$PY" "$TP3/src/harness/aggregate.py" --out "$OUT"

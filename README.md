@@ -8,6 +8,10 @@ Sistema completo para **aprovisionar**, **desplegar**, **ejecutar experimentos**
 > [`tp3/README.md`](tp3/README.md); o relatório está em
 > [`RELATORIO_TP3.md`](RELATORIO_TP3.md).
 
+> **Estado TP3:** testes unitários locais: 23 passaram; evidência Docker E0–E9:
+> 30/30 runs aprovados. Prometheus/Grafana e exporters foram verificados nas
+> VMs AWS, mas a matriz de falhas AWS ainda não tem evidência arquivada.
+
 ---
 
 ## 📋 Tabla de Contenidos
@@ -63,7 +67,7 @@ Sistema completo para **aprovisionar**, **desplegar**, **ejecutar experimentos**
 |---|---|---|
 | Clúster Kafka | Apache Kafka 3.7.2 (KRaft) | Mensajería distribuida con tolerancia a fallos |
 | Prometheus | 2.48.0 | Scraping de métricas y almacenamiento de series temporales |
-| Grafana | 13.2.2 | Visualización y dashboards interactivos |
+| Grafana | 13.3.0 | Visualización y dashboards interactivos |
 | kafka-exporter | 1.7.0 | Métricas específicas de Kafka (consumer lag, etc.) |
 | JMX Exporter | 1.0.1 | Exposición de métricas JMX de Kafka |
 | Experiment Runner | Python 3 | Orquestación de experimentos y generación de reportes |
@@ -93,31 +97,12 @@ pip install -r scripts/app/requirements.txt
 - Ansible >= 2.14
 - `python3-venv` y `python3-pip` instalados en la VM monitor
 
-### Direcciones actuales de las VMs
+### Direcciones de las VMs
 
-Las IP públicas de AWS cambian al detener e iniciar las instancias. Las IP
-privadas actuales se mantienen estables y son las que Kafka usa internamente.
-
-| VM | IP pública actual | IP privada actual |
-|---|---|---|
-| kafka-1 | `3.134.96.232` | `172.31.33.149` |
-| kafka-2 | `18.227.78.98` | `172.31.46.215` |
-| kafka-3 | `3.134.115.107` | `172.31.38.92` |
-| monitor | `13.59.155.120` | `172.31.43.232` |
-
-Histórico de IPs públicas:
-
-| Estado | kafka-1 | kafka-2 | kafka-3 | monitor |
-|---|---|---|---|---|
-| Inicial | `18.221.175.73` | `18.224.202.67` | `18.218.4.132` | `3.15.43.44` |
-| Primer reinicio | `18.191.138.84` | `18.222.141.148` | `52.14.10.119` | `18.225.222.106` |
-| Actual | `3.16.114.25` | `77.113.93.214` | `18.222.169.115` | `18.219.192.134` |
-| Segundo reinicio | `18.225.31.122` | `3.22.234.84` | `18.222.141.214` | `18.220.154.71` |
-| Tercer reinicio | `77.113.217.182` | `18.117.194.94` | `77.113.80.88` | `18.218.241.188` |
-| Cuarto reinicio | `3.134.96.232` | `18.227.78.98` | `3.134.115.107` | `13.59.155.120` |
-
-Después de cada cambio de IP pública hay que actualizar el inventario y
-reaplicar Ansible. Las IP privadas solo se cambian si AWS también las cambia.
+Las direcciones públicas y privadas son datos operativos cambiantes y no se
+mantienen en este README. Obténlas desde la consola de EC2, los outputs de
+Terraform o el inventario local ignorado por Git; actualiza ese inventario
+después de reemplazar o reiniciar una VM.
 
 ---
 
@@ -196,7 +181,7 @@ monitor:
 2. Configurar clave SSH:
 
 ```bash
-export SSH_PRIVATE_KEY=/home/gruner-sanchez/Descargas/SSH/kafka-cluster-key.pem
+export SSH_PRIVATE_KEY="<RUTA_LOCAL_DE_LA_CLAVE>"
 ```
 
 3. Ejecutar playbook:
@@ -214,10 +199,11 @@ ansible-playbook -i inventories/hosts.yml site.yml
 
 ```bash
 # Con IP del monitor (obtenla de terraform output o inventory)
-./scripts/tunnels.sh 18.220.154.71
+export MONITOR_PUBLIC_IP="<IP_PUBLICA_MONITOR>"
+./scripts/tunnels.sh "$MONITOR_PUBLIC_IP"
 
 # O manualmente:
-ssh -i /home/gruner-sanchez/Descargas/SSH/kafka-cluster-key.pem ubuntu@IP_MONITOR \
+ssh -i "<RUTA_LOCAL_DE_LA_CLAVE>" "ubuntu@$MONITOR_PUBLIC_IP" \
   -L 3000:localhost:3000 \
   -L 9090:localhost:9090 \
   -L 9308:localhost:9308 \
@@ -234,20 +220,22 @@ ssh -i /home/gruner-sanchez/Descargas/SSH/kafka-cluster-key.pem ubuntu@IP_MONITO
 
 ### Credenciales Grafana
 
-- Usuario: `admin`
-- Contraseña: `admin`
+Usa las credenciales configuradas para el entorno. `admin/admin` solo es un
+valor por defecto de algunos despliegues locales; no se debe asumir ni guardar
+la contraseña del servicio remoto en el repositorio.
 
 Para observar los experimentos, abre un túnel únicamente para los servicios de
 monitorización. Los clientes Kafka se ejecutan dentro de `monitor` y no
 necesitan un forward local de `9092`:
 
 ```bash
+export MONITOR_PUBLIC_IP="<IP_PUBLICA_MONITOR>"
 ssh -o ExitOnForwardFailure=yes \
-  -i /home/gruner-sanchez/Descargas/SSH/kafka-cluster-key.pem \
+  -i "<RUTA_LOCAL_DE_LA_CLAVE>" \
   -L 3000:127.0.0.1:3000 \
   -L 9090:127.0.0.1:9090 \
   -L 9308:127.0.0.1:9308 \
-  ubuntu@18.220.154.71 -N
+  "ubuntu@$MONITOR_PUBLIC_IP" -N
 ```
 
 Abre `http://127.0.0.1:3000` en el navegador.
@@ -316,7 +304,7 @@ recovery_seconds: 90
 faults:
   - kind: broker-failure
     at: 60.0
-    broker: 3.22.234.84
+    broker: "IP_PUBLICA_KAFKA_3"
     down_for: 45.0
     restart: true
 ```
@@ -404,11 +392,12 @@ Kafka anuncia IPs privadas. El launcher remoto ejecuta productor, consumidor y
 runner dentro de la VM monitor, donde esas IPs son accesibles:
 
 ```bash
-cd "/home/gruner-sanchez/INFORMATICA BR/SIS_DISTRIBUIDOS"
-ssh-add /home/gruner-sanchez/Descargas/SSH/kafka-cluster-key.pem
+cd "/ruta/al/repositorio/SIS_DISTRIBUIDOS"
+ssh-add "<RUTA_LOCAL_DE_LA_CLAVE>"
+MONITOR_PUBLIC_IP="<IP_PUBLICA_MONITOR>"
 
 ./scripts/run_remote_experiment.sh \
-  18.220.154.71 \
+  "$MONITOR_PUBLIC_IP" \
   full-restart.yaml
 ```
 
@@ -420,6 +409,7 @@ monitor.
 Para ejecutar la matriz de fallos separada:
 
 ```bash
+MONITOR_PUBLIC_IP="<IP_PUBLICA_MONITOR>"
 for scenario in \
   broker-single-kafka1.yaml \
   broker-single-kafka2.yaml \
@@ -427,7 +417,7 @@ for scenario in \
   broker-pair-kafka1-kafka2.yaml \
   broker-pair-kafka1-kafka3.yaml \
   broker-pair-kafka2-kafka3.yaml; do
-  ./scripts/run_remote_experiment.sh 18.220.154.71 "$scenario"
+  ./scripts/run_remote_experiment.sh "$MONITOR_PUBLIC_IP" "$scenario"
 done
 ```
 
@@ -622,17 +612,20 @@ min.insync.replicas=2
 
 ## 🌐 Requisitos de Red en AWS (Security Groups)
 
-| Puerto | Origén | Propósito |
+| Puerto | Origen recomendado | Propósito |
 |---|---|---|
-| 22 | 0.0.0.0/0 | SSH |
-| 9092 | 0.0.0.0/0 | Client API / Inter-broker |
-| 9093 | 0.0.0.0/0 | Controlador (quórum) |
-| 9100 | Security Group monitor | JMX exporter |
-| 9090 | 0.0.0.0/0 | Prometheus (túnel) |
-| 3000 | 0.0.0.0/0 | Grafana (túnel) |
-| 9308 | 0.0.0.0/0 | Kafka exporter (túnel) |
+| 22 | CIDR de administración restringido | SSH |
+| 9092/9093 | Security Group del clúster | Cliente/inter-broker y quórum KRaft |
+| 9100 | Security Group del monitor | JMX exporter |
+| 9090/3000/9308 | Solo loopback/túnel SSH; no público | Prometheus, Grafana y Kafka exporter |
+| 27017 | Security Group MongoDB + monitor | Miembros del replica set y harness TP3 |
+| 9216 | Security Group del monitor/miembros según el scrape | `mongodb_exporter` TP3 |
+| 9219 | Loopback de `monitor` | Exporter de métricas de la aplicación TP3 |
 
-> **Importante:** Los puertos 9092 y 9093 deben estar abiertos entre los 3 brokers para el formulario del quórum.
+Esta tabla expresa el límite de red recomendado, no una lectura en vivo de los
+Security Groups. Mantén 9092/9093 accesibles entre los brokers, restringe SSH a
+la IP/CIDR de administración y no publiques puertos de monitoreo; usa los
+túneles SSH descritos arriba.
 
 ---
 

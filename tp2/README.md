@@ -23,7 +23,8 @@ mensagens `REPLY`, leases, transações Kafka nem compactação. O broker atua c
 da fila: se todos aplicam a mesma sequência de eventos, só a cabeça é autorizada.
 
 A seção crítica é um módulo substituível (`sync_node/critical_section.py`): no
-TP2 ela apenas dorme `U(0,2, 1,0) s`; no TP3 será trocada pelo Cluster Store.
+TP2 ela apenas dorme `U(0,2, 1,0) s`; no TP3 foi substituída pelo Cluster
+Store MongoDB descrito em [`../tp3/README.md`](../tp3/README.md).
 
 ### 1.1 Hipóteses declaradas
 

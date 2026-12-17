@@ -6,6 +6,10 @@ Trilha B1 — MongoDB replica set · Família F2 (Store) · dezembro/2026
 
 Integrantes: _(preencher)_
 
+**Proveniência:** a matriz E0–E9 e os números abaixo são da evidência Docker
+local (`tp3/evidencias/`, 30/30 PASS). Em AWS foram verificados Prometheus,
+Grafana e os exporters; a matriz AWS ainda não tem runs arquivados neste repo.
+
 ---
 
 ## 1. O que mudou do TP2 para o TP3
@@ -25,27 +29,56 @@ antes da falha?
 
 ## 2. Arquitetura
 
-```
- c1..c5  ──TCP──►  sync-1..sync-5  ──ACQUIRE/RELEASE──►  Kafka (B6)
-                        │
-                        │ findOneAndUpdate (w:majority, j:true)
-                        ▼
-              ┌─────────────────────────┐
-              │  MongoDB replica set rs0 │
-              │  27017    27018   27019  │
-              │  PRIMARY  SECOND. SECOND.│
-              └─────────────────────────┘
+```mermaid
+flowchart LR
+  subgraph App["Harness TP3"]
+    C["5 clientes<br/>request_id estável"] --> S["5 nós Sync<br/>B6 / capacity=1"]
+  end
+  S <--> K["Kafka<br/>ACQUIRE / RELEASE"]
+  S -->|"find_one_and_update<br/>w:majority, j:true"| P["MongoDB rs0<br/>PRIMARY"]
+  P -->|"replicação"| R1["SECONDARY"]
+  P -->|"replicação"| R2["SECONDARY"]
+  P -->|"ACK majority"| S
+  S -->|"COMMITTED"| C
 ```
 
 - 5 clientes, 10–50 pedidos cada, `request_id = (client_id, sequencia)`.
 - 5 processos Sync; a exclusão mútua continua no log Kafka (B6).
 - 3 mongod **com dados** (sem arbiter), N=3, maioria 2.
-- Execução: Docker local reproduzível + **4 VMs EC2** (3 VMs com Kafka do TP1
-  e `mongod`; VM `monitor` com harness, falhas via SSH/systemd).
+- Execução de testes: Docker local reproduzível. Topologia AWS: 3 VMs
+  Kafka+MongoDB e 1 VM `monitor`; a verificação de telemetria não equivale a
+  executar a matriz de falhas nas VMs.
 
 ---
 
-## 3. Contrato, R e deduplicação atômica
+## 3. Implantação e fluxo de confirmação
+
+```mermaid
+sequenceDiagram
+  participant C as Cliente
+  participant N as Nó Sync
+  participant K as Kafka B6
+  participant P as MongoDB PRIMARY
+  participant S1 as SECONDARY 1
+  participant S2 as SECONDARY 2
+  C->>N: REQUEST(rid)
+  N->>K: ACQUIRE(rid)
+  K-->>N: cabeça da fila / entra na seção crítica
+  N->>P: find_one_and_update(rid)
+  P->>S1: replicar escrita
+  P->>S2: replicar escrita
+  S1-->>P: ACK
+  P-->>N: ACK majority (2/3)
+  N->>K: RELEASE(rid)
+  N-->>C: COMMITTED
+```
+
+`COMMITTED` só é enviado após o ACK majority; a liberação da seção crítica
+acontece também no caminho de erro.
+
+---
+
+## 4. Contrato, R e deduplicação atômica
 
 ```python
 WriteConcern(w="majority", j=True, wtimeout=5000)
@@ -68,21 +101,28 @@ find_one_and_update(
 
 ---
 
-## 4. Integração com o Cluster Sync (B6)
+## 5. Retry, resultado desconhecido e deduplicação
 
-1. Cliente envia `REQUEST(rid)` ao nó.
-2. Nó publica `ACQUIRE(rid)` no log Kafka de 1 partição.
-3. Quando o pedido é a cabeça da fila, entra na seção crítica.
-4. Executa `findOneAndUpdate` no Store.
-5. Publica `RELEASE(rid)` (em `finally`) e responde `COMMITTED`.
-6. Se a resposta não chega, o cliente reenvia o **mesmo rid**; o cache
-   idempotente do nó e o filtro do Store evitam duplo efeito.
+```mermaid
+flowchart TD
+  A["Cliente envia REQUEST(rid)"] --> B["Nó guarda inflight/completed"]
+  B --> C["Store aplica atualização atômica"]
+  C --> D{"Resposta ao cliente chegou?"}
+  D -->|"sim, ACK majority"| E["COMMITTED"]
+  D -->|"timeout / UNKNOWN"| F["Retry com o MESMO rid"]
+  F --> G{"rid já existe em history?"}
+  G -->|"sim"| H["DUPLICATE; sem novo incremento"]
+  G -->|"não"| C
+  E --> I["1 efeito em R"]
+  H --> I
+```
 
-`COMMITTED` só é emitido depois do ACK do Store com o contrato completo.
+O cache do nó reduz reprocessamento; a garantia final é o filtro atômico no
+Store. Um timeout não é tratado como rejeição.
 
 ---
 
-## 5. Família F2 e matriz E0–E9
+## 6. Família F2 e matriz E0–E9
 
 | Momento | Cenários | Pergunta |
 |---|---|---|
@@ -107,7 +147,7 @@ Cada cenário: **3 repetições**, 5 clientes, 50 pedidos, `capacity=1`.
 
 ---
 
-## 6. E9: a janela adversária do `w:1`
+## 7. E9: a janela adversária do `w:1`
 
 ```
 1. para mongo2 e mongo3          → sem maioria; primário aceita w:1
@@ -124,7 +164,28 @@ Na matriz: **28, 30 e 26** confirmados perdidos nas três repetições.
 
 ---
 
-## 7. Retry, `UNKNOWN` e deduplicação: evidência
+## 8. Injeção de falhas e recuperação
+
+```mermaid
+sequenceDiagram
+  participant H as FailureController
+  participant M as MongoDB rs0
+  participant V as Verificador
+  H->>M: snapshot antes da falha
+  H->>M: kill / stop / pause de um membro
+  M-->>H: eleição / perda de quórum / replicação pendente
+  H->>M: start / unpause e snapshot após recuperação
+  H->>V: failures.jsonl + snapshots + logs
+  V->>V: V1–V9 e classificação por request_id
+  V-->>H: verification.json + summary.json
+```
+
+No modo Docker os hooks usam `docker`; no modo VM o controlador prevê
+`SSH/systemd`. A evidência AWS da matriz ainda precisa ser coletada.
+
+---
+
+## 9. Retry e deduplicação: evidência local
 
 - **E4 (cliente → nó):** timeout de 2 s durante escrita bloqueada; o cliente
   reenvia o mesmo rid → **5 reenvios/run**, `CACHE_HIT:inflight/completed`,
@@ -139,7 +200,7 @@ Na matriz: **28, 30 e 26** confirmados perdidos nas três repetições.
 
 ---
 
-## 8. Verificação V1–V9
+## 10. Verificação V1–V9
 
 | Check | Verifica |
 |---|---|
@@ -156,24 +217,42 @@ Na matriz: **28, 30 e 26** confirmados perdidos nas três repetições.
 Classificação por rid: aplicado uma vez (confirmado/não confirmado), não
 aplicado, confirmado-mas-ausente, duplicado, desconhecido.
 
+```mermaid
+flowchart LR
+  L["Logs JSONL<br/>clientes + nós"] --> V["verify_run.py<br/>V1–V9"]
+  S["Snapshots<br/>3 membros"] --> V
+  F["failures.jsonl"] --> V
+  V --> J["verification.json<br/>por run"]
+  J --> A["aggregate.py"]
+  A --> R["aggregate.csv<br/>report.md"]
+```
+
+O workspace também passou **23 testes unitários** (`pytest tp3/tests -q`).
+
 ---
 
-## 9. Monitoramento em três camadas
+## 11. Monitoramento e estado AWS observado
 
 1. **Por run:** JSONL, snapshots dos 3 membros, `verification.json`,
-   `summary.json` e evidência compacta versionada em `tp3/evidencias/`
-   (Docker) e `tp3/evidencias/aws-vm/` (4 VMs AWS).
+   `summary.json` e evidência compacta Docker em `tp3/evidencias/`.
 2. **Prometheus + Grafana:** 3 `mongodb_exporter` + exporter da aplicação
    (`tp3_store_*`: contador/histórico de R, estado, lag, termo, trocas de
    primário); dashboard provisionado UID `tp3-store`. Na AWS, a VM `monitor`
    reutiliza Prometheus/Grafana/`kafka_exporter` do TP1.
 3. **Agregação:** `aggregate.py` → `aggregate.csv` + `report.md`.
 
-Fotografia das consultas locais: `tp3/evidencias/monitoring.md` (4 targets `up`).
+**Verificação AWS reportada:** Prometheus/Grafana saudáveis; 3/3 targets
+MongoDB e o target `tp3-store` `UP`; exporter com `up=1`, `counter=50`,
+`history=50` e saúde 1 para os três membros. Dashboard `tp3-store`: 15 painéis,
+datasource UID `PBFA97CFB590B2093` saudável. Isso valida telemetria, não a
+matriz E0–E9. O snapshot `tp3/evidencias/monitoring.md` é local e histórico.
 
 ---
 
-## 10. Resultados — baseline e F2.1
+## 12. Resultados Docker — baseline e F2.1
+
+**Fonte:** `tp3/evidencias/` (30 runs; host local, Kafka `localhost:9092`,
+MongoDB em `127.0.0.1`). Não atribuir esses números às VMs AWS.
 
 <!-- RESULTADOS_F21:START -->
 | Cenário | WC | Confirmados | Disponibilidade | Indisp. (s) | Recup. (s) | p95 (s) | Perdidos |
@@ -187,7 +266,7 @@ espera, mas não perde pedidos com `majority`.
 
 ---
 
-## 11. Resultados — F2.2/F2.3 e quórum
+## 13. Resultados Docker — F2.2/F2.3 e quórum
 
 <!-- RESULTADOS_F23:START -->
 | Cenário | WC | Confirmados | Disponibilidade | Indisp. (s) | Recup. (s) | p95 (s) | Perdidos |
@@ -204,7 +283,7 @@ deduplicado no Store.
 
 ---
 
-## 12. Resultados — `w:1` e rollback
+## 14. Resultados Docker — `w:1` e rollback
 
 <!-- RESULTADOS_W1:START -->
 | Cenário | WC | Confirmados | Disponibilidade | Indisp. (s) | Recup. (s) | p95 (s) | Perdidos |
@@ -220,18 +299,19 @@ replicação. E9 transforma a possibilidade em perda observada (84 no total).
 
 ---
 
-## 13. Limitações, conclusões e demonstração
+## 15. Limitações, conclusões e demonstração
 
 - **30/30 runs PASS**, 0 duplicados, 0 perdas com `majority`; E9 com 84 perdas
-  confirmadas sob `w:1`.
+  confirmadas sob `w:1` na evidência Docker local.
 - N=3 com dados, sem arbiter; Kafka local de 1 nó no Docker, e 3 brokers do TP1
-  (tópico RF=1 por cenário) nas VMs AWS.
+  configurados para a topologia AWS (tópico RF=1 por cenário), sem matriz AWS
+  arquivada.
 - `enableTestCommands=1` e timeout forçado de 2 s em E4 são de laboratório.
-- **Executado em 4 VMs EC2** reutilizadas do TP1 (`kafka-1..3` com Kafka +
-  `mongod`; `monitor` com harness), falhas reais via SSH/systemd; Terraform +
-  Ansible em `tp3/infra/`, sem credenciais no repositório.
-- **Demo:** `tp3/scripts/run_matrix.sh`, `tp3/scripts/store_fault_probe.py`,
-  `tp3/evidencias/aws-vm/`, `tp3/evidencias/` e dashboard Grafana `tp3-store`.
+- **AWS:** monitoramento verificado nas 4 VMs existentes; execução E0–E9 via
+  SSH/systemd pendente de evidência em `tp3/evidencias/aws-vm/`.
+- **Demo/reprodução local:** `tp3/scripts/run_matrix.sh`,
+  `tp3/scripts/store_fault_probe.py`, `tp3/evidencias/` e dashboard Grafana
+  `tp3-store`.
 
 **Perguntas?** Obrigado.
 
